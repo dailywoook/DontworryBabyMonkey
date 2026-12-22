@@ -706,7 +706,9 @@ sg.deleteAttribute('normal'); sg.deleteAttribute('uv'); sg = mergeVertices(sg);
 const sgLow = new THREE.IcosahedronGeometry(1, 1);
 const grassGeo = new THREE.ConeGeometry(0.1, 0.3, 4), flowerGeo = new THREE.IcosahedronGeometry(0.09, 0), meadowMat = std(0x22406e, {roughness: 1});
 const treeMat = std(0xffffff, {roughness: 1}), trunkMat = std(0x1b2140), trunkGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
+const TREES = [];   // 원숭이를 가리면 반투명하게 할 나무들
 function buildTrees() {
+  const mine = [];
   const pal = [[0x1f5cff, 0x5b93ff], [0x1847d8, 0x3f7cff], [0x123aa8, 0x2f68f0], [0x4a5f9a, 0x7d91c8], [0x2a66ff, 0x7aa6ff]];
   const blobs = [], cols = [], trunks = [], c0 = new THREE.Color(), c1 = new THREE.Color();
   const fb = [], fc = [], grass = [], gcol = [], flowers = [], fcol = [];
@@ -726,6 +728,7 @@ function buildTrees() {
     const p = pal[R() < 0.22 ? 3 : Math.floor(R() * 5) % 5 === 3 ? 0 : Math.floor(R() * 5) % 5];
     const th = rr(0.35, 0.7), cy = th + rad * 0.85, k = far ? 3 : 5 + Math.floor(R() * 5);
     trunks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, th / 2, z), new THREE.Quaternion(), new THREE.Vector3(0.14, th, 0.14)));
+    mine.push({x, y: cy, z, r: rad * 1.1 + 0.3, far, i: (far ? fb : blobs).length, n: k, g: G, a: 1, slot: null});
     for (let j = 0; j < k; j++) {
       const a = R() * Math.PI * 2, rd = rad * rr(0.05, 0.6), dy = rad * rr(-0.35, 0.45), s = rad * rr(0.45, 0.72);
       dummy.position.set(x + Math.cos(a) * rd, cy + dy, z + Math.sin(a) * rd);
@@ -737,6 +740,8 @@ function buildTrees() {
   }
   const tm = inst(sg, treeMat, blobs, true); tm.receiveShadow = true; cols.forEach((c, i) => tm.setColorAt(i, c));
   const fm = inst(sgLow, treeMat, fb, true); fc.forEach((c, i) => fm.setColorAt(i, c));   // 먼 숲은 면을 줄인 나무로
+  mine.forEach(t => { t.im = t.far ? fm : tm; TREES.push(t); });
+
   inst(trunkGeo, trunkMat, trunks, true);
   const gm = inst(grassGeo, std(0xffffff, {roughness: 1}), grass); gcol.forEach((c, i) => gm.setColorAt(i, c));
   const flm = inst(flowerGeo, new THREE.MeshBasicMaterial({color: 0xb8b8c8}), flowers);   // 밤에도 점점이 보이게 fcol.forEach((c, i) => flm.setColorAt(i, c));
@@ -1089,6 +1094,7 @@ G = world.seohyeon;
 // 늘 같은 개수의 조명을 두고 보고 있는 곳에서 가까운 자리로 옮겨 씀(옮길 땐 서서히 껐다 켬)
 const lampSpots = [], pool = [];
 for (const k in world) world[k].position.x = OFF[k];
+TREES.forEach(t => { t.x += t.g.position.x; });
 scene.updateMatrixWorld(true);
 for (const k in world) { const L = []; world[k].traverse(o => { if (o.isPointLight) L.push(o); }); L.forEach(o => { lampSpots.push({p: o.getWorldPosition(new THREE.Vector3()), c: o.color, i: o.intensity, d: o.distance, k: o.decay}); o.removeFromParent(); }); }
 const POOL = 8;
@@ -1484,9 +1490,6 @@ const MU = {body: new THREE.Group(), head: new THREE.Group(), legL: new THREE.Gr
 MU.body.position.y = 0.1; M.add(MU.body); MU.body.add(MU.head, MU.legL, MU.legR, MU.armL, MU.armR, MU.tail); MU.head.add(MU.eyes);
 // 원숭이 전용 반사 환경(사이클 렌더 같은 부드러운 반사·명암) — 도시엔 영향 없음
 const monkeyEnv = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-// 나무·건물에 가려진 부분만 주황 실루엣으로 보임(깊이가 '더 멀 때'만 그려짐)
-// 원숭이보다 먼저 그려서(원숭이 자신의 깊이는 아직 없음) 원숭이 몸끼리 겹친 곳에는 생기지 않음
-const ghostMat = new THREE.MeshBasicMaterial({color: 0x7a4a1c, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false});
 const mkMat = (src) => {
   const n = src.name || '', c = src.color.clone();
   const o = {color: c, roughness: 0.62, metalness: 0, flatShading: true, fog: false, envMap: monkeyEnv, envMapIntensity: 0.35, emissive: c.clone(), emissiveIntensity: 0.05};
@@ -1526,8 +1529,7 @@ function splitX(geo) {                    // 미러로 합쳐진 양쪽 다리�
       if (fp) { let g = fp.geo.index ? fp.geo.toNonIndexed() : fp.geo; g.deleteAttribute('normal'); if (g.attributes.uv) g.deleteAttribute('uv');
         g = mergeVertices(g, 1e-4); g.computeVertexNormals(); fp.geo = g;
         fp.mt = fp.mt.clone(); fp.mt.flatShading = false; fp.mt.needsUpdate = true; } }
-    const add = (grp, geo, mt, piv) => { if (piv) geo.translate(-piv.x, -piv.y, -piv.z); const m = new THREE.Mesh(geo, mt); m.castShadow = true; m.layers.enable(1); m.renderOrder = 2; grp.add(m);
-      const gh = new THREE.Mesh(geo, ghostMat); gh.renderOrder = 1; m.add(gh); };   // 가려지면 비춰 보이는 실루엣
+    const add = (grp, geo, mt, piv) => { if (piv) geo.translate(-piv.x, -piv.y, -piv.z); const m = new THREE.Mesh(geo, mt); m.castShadow = true; m.layers.enable(1); grp.add(m); };
     // 머리: 목(머리 아랫면)을 축으로
     const hb = bb(parts.filter(p => p.where === 'head').map(p => p.geo)), hp = new THREE.Vector3(0, hb.min.y + 0.25, (hb.min.z + hb.max.z) / 2);
     MU.head.position.copy(hp);
@@ -1862,7 +1864,7 @@ const seeThrough = m => { const f = m.clone(); f.transparent = true; f.depthWrit
 const warmRT = new THREE.WebGLRenderTarget(8, 8, {type: THREE.HalfFloatType}), warmJobs = [], WL = 9;
 let warmOn = false, warmWait = 0;
 function planWarm() {
-  warmOn = true;
+  warmOn = true; warmJobs.push(() => warmDraw(treeSlots.flatMap(q => [q.a, q.b])));
   for (const k of ['seohyeon', 'gangnam', 'haenggung']) {
     warmJobs.push(() => { occList(k); });
     warmJobs.push(() => {
@@ -1884,12 +1886,53 @@ function warmDraw(list) {
   for (const k in world) world[k].visible = vis[k];
 }
 function stepWarm() { if (!warmOn) { if (++warmWait > 20) planWarm(); return; } const j = warmJobs.shift(); if (j) j(); }
+// 나무는 한꺼번에 그리므로, 가리는 나무만 원래 자리에서 빼 투명용 자리(12개)로 옮겨 그림. 깊이를 먼저 그려 잎이 겹쳐 비치지 않게 함
+const treeSlots = [], tMx = new THREE.Matrix4(), tCol = new THREE.Color(), tZero = new THREE.Matrix4().makeScale(0, 0, 0), tP = new THREE.Vector3(), tD = new THREE.Vector3();
+for (let i = 0; i < 12; i++) {
+  const pre = treeMat.clone(), col = treeMat.clone(); pre.transparent = col.transparent = true; pre.colorWrite = false; col.depthWrite = false;
+  const mk = (m, o) => { const q = new THREE.InstancedMesh(sg, m, 10); q.setColorAt(0, tCol.set(0xffffff)); q.count = 0; q.visible = false; q.frustumCulled = false; q.receiveShadow = true; q.renderOrder = o; scene.add(q); return q; };
+  const a = mk(pre, 5), b = mk(col, 6); b.castShadow = true; treeSlots.push({a, b, t: null});
+}
+const touch = (at, i, n, z) => { at.addUpdateRange(i * z, n * z); at.needsUpdate = true; };
+function treeOut(t) {
+  const q = treeSlots.find(o => !o.t); if (!q) return false;
+  q.t = t; t.slot = q; t.mx = [];
+  for (const m of [q.a, q.b]) { m.geometry = t.im.geometry; m.position.x = t.g.position.x; m.count = t.n; m.visible = true; }
+  for (let j = 0; j < t.n; j++) {
+    const k = t.i + j; const mx = new THREE.Matrix4(); t.im.getMatrixAt(k, mx); t.mx.push(mx); t.im.getColorAt(k, tCol);
+    for (const m of [q.a, q.b]) { m.setMatrixAt(j, mx); m.setColorAt(j, tCol); m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+    t.im.setMatrixAt(k, tZero);
+  }
+  touch(t.im.instanceMatrix, t.i, t.n, 16); return true;
+}
+function treeBack(t) {
+  t.mx.forEach((mx, j) => t.im.setMatrixAt(t.i + j, mx)); touch(t.im.instanceMatrix, t.i, t.n, 16);
+  t.slot.a.visible = t.slot.b.visible = false; t.slot.t = t.slot = t.mx = null;
+}
+function treeHit(t) {   // 카메라에서 원숭이 머리·발로 그은 선이 나무에 닿는지
+  for (const h of [0.35, 1.05]) {
+    tP.set(M.position.x, M.position.y + h, M.position.z); tD.copy(camera.position).sub(tP); const len = tD.length(); tD.divideScalar(len);
+    const dx = t.x - tP.x, dy = t.y - tP.y, dz = t.z - tP.z, u = dx * tD.x + dy * tD.y + dz * tD.z;
+    if (u > 0 && dx * dx + dy * dy + dz * dz - u * u < t.r * t.r) return true;
+  }
+  return false;
+}
+function stepTrees(k, on) {
+  for (const t of TREES) {
+    const dx = t.x - M.position.x, dz = t.z - M.position.z;
+    const hit = on && dx * dx + dz * dz < 64 && treeHit(t); if (!hit && !t.slot) continue;
+    if (!t.slot && !treeOut(t)) continue;
+    const goal = hit ? 0.45 : 1; t.a += (goal - t.a) * k; if (Math.abs(goal - t.a) < 0.01) t.a = goal;
+    t.slot.b.material.opacity = t.a; if (t.a === 1) treeBack(t);
+  }
+}
 function stepOcc(dt) {
   const L = occList(regOf(M.position.x)), on = soStage === 'ready';   // 원숭이가 있는 동네 기준
   occTo.set(M.position.x, M.position.y + 0.8, M.position.z);
   const far = camera.position.distanceTo(occTo) - 0.6;
   occRay.origin.copy(camera.position); occRay.direction.copy(occTo).sub(camera.position).normalize();
   const k = dt > 0 ? Math.min(1, dt * 8) : 1;
+  stepTrees(k, on);
   for (const e of L) e.hit = on && !!occRay.intersectBox(e.b, occHit) && occHit.distanceTo(camera.position) < far;
   for (const e of L) {
     const goal = e.hit || e.nb.some(f => f.hit) ? 0.24 : 1;
@@ -2303,7 +2346,7 @@ document.getElementById('shBack').addEventListener('click', closeSheet);
 document.getElementById('lsClose').addEventListener('click', closeSheet);
 document.getElementById('rcClose').addEventListener('click', () => { rcSess++; rcBusy = false; closeSheet(); });
 // 화면 확인용(주소에 #review 일 때만): 상태를 강제로 띄워 스크린샷을 찍는다
-if (location.hash.includes('review')) window.__rv = {warm: () => [warmOn, warmJobs.length], lamps: () => [lampSpots.length, pool.map(o => +o.w.toFixed(1))], info: renderer.info, occ: () => (OCC[REG] || []).filter(e => e.fm).map(e => [e.o.geometry.parameters && JSON.stringify(e.o.geometry.parameters), e.a.toFixed(2), e.o.position.toArray().map(v => v.toFixed(1)).join(',')]), toast, openListen, openRec, closeSheet, spots, makeSpot, M, setStage: v => { soStage = v; }};
+if (location.hash.includes('review')) window.__rv = {cam: () => camera.position.clone().sub(M.position), trees: () => TREES.map(t => [t.x, t.z, t.r, t.a]), warm: () => [warmOn, warmJobs.length], lamps: () => [lampSpots.length, pool.map(o => +o.w.toFixed(1))], info: renderer.info, occ: () => (OCC[REG] || []).filter(e => e.fm).map(e => [e.o.geometry.parameters && JSON.stringify(e.o.geometry.parameters), e.a.toFixed(2), e.o.position.toArray().map(v => v.toFixed(1)).join(',')]), toast, openListen, openRec, closeSheet, spots, makeSpot, M, setStage: v => { soStage = v; }};
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOn) closeSheet(); });
 addEventListener('pointerdown', e => { if (sheetOn && !sheet.contains(e.target) && !e.target.closest('.pin') && !(sheet.classList.contains('rc') && (rcOn || rcBusy || rcOut))) closeSheet(); }, true);   // 녹음 중·녹음한 것이 있을 땐 바깥을 눌러도 안 닫힘(X로만)
 
