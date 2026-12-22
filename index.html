@@ -1795,8 +1795,8 @@ function frame() {
   if (soStage === 'hero' || soStage === 'name') e = 0;
   else if (revT0 >= 0 && !still) { const k = Math.min(1, (t - revT0) / 2.8); e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   if (e < 1) {
-    // 첫 화면: 지도에서 보이는 원숭이의 다섯 배 크기, 카메라는 조금 위에서 내려다봄
-    const hd = dist * 0.75 / 5, D = hd * Math.pow(dd / hd, e), P = pol + (1.08 - pol) * (1 - e), ty = 0.95 * (1 - e);
+    // 첫 화면: 지도에서 보이는 원숭이의 네 배 크기, 카메라는 조금 위에서 내려다봄
+    const hd = dist * 0.75 / 4, D = hd * Math.pow(dd / hd, e), P = pol + (1.08 - pol) * (1 - e), ty = 0.95 * (1 - e);
     camera.position.set(target.x + Math.sin(az) * Math.sin(P) * D, ty + Math.cos(P) * D, target.z + Math.cos(az) * Math.sin(P) * D);
     camera.lookAt(target.x, ty, target.z);
   } else {
