@@ -103,7 +103,23 @@ function babbleText(text, sec, base) {
 const jit = r => 1 + (Math.random() * 2 - 1) * r;
 function resamp(x, r) { const n = Math.floor(x.length / r), o = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * r, k = Math.floor(p), f = p - k; o[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; } return o; }
 function clean(x, fc = 90) { let a = Math.exp(-2 * Math.PI * fc / VSR), px = 0, py = 0; const o = new Float32Array(x.length); for (let i = 0; i < x.length; i++) { py = a * (py + x[i] - px); px = x[i]; o[i] = py; } return o; }
-function track(x) { const {f0, amp, hop} = voiceTrack(x), g = f0.slice(); for (let i = 1; i < g.length - 1; i++) if (!g[i] && g[i - 1] && g[i + 1]) g[i] = (g[i - 1] + g[i + 1]) / 2; const med = median(g.filter(f => f > 0)) || 160; return {f0: g.map(f => f && f > med * 0.55 && f < med * 1.9 ? f : 0), amp, hop, med}; }
+// 목소리 높이 재기: 후보를 여러 개 두고 앞뒤가 가장 매끄럽게 이어지는 길을 고름(한 옥타브씩 튀는 실수를 막음)
+function track(x) {
+  const D = 3, sr = VSR / D, z = lowpass(Float32Array.from(x), 1000), n = Math.floor(x.length / D), y = new Float32Array(n); for (let i = 0; i < n; i++) y[i] = z[i * D];
+  const hop = 0.01, W = Math.round(sr * 0.03), lo = Math.floor(sr / 450), hi = Math.ceil(sr / 65), amp = [], F = [], N = Math.max(1, Math.floor(n / (sr * hop)));
+  for (let k = 0; k < N; k++) {
+    const s = Math.round(k * hop * sr); let e = 1e-9; for (let i = 0; i < W; i++) e += (y[s + i] || 0) ** 2; const rms = Math.sqrt(e / W); amp.push(rms); const c = [[0, 0.42]];
+    if (rms > 0.004) { const r = new Float32Array(hi + 2); let e2 = 1e-9; for (let i = 0; i < W; i++) e2 += (y[s + i + lo - 1] || 0) ** 2;
+      for (let L = lo - 1; L <= hi + 1; L++) { let v = 0; for (let i = 0; i < W; i++) v += (y[s + i] || 0) * (y[s + i + L] || 0); r[L] = v / Math.sqrt(e * e2); e2 += (y[s + W + L] || 0) ** 2 - (y[s + L] || 0) ** 2; if (e2 < 1e-9) e2 = 1e-9; }
+      for (let L = lo; L <= hi; L++) if (r[L] > 0.3 && r[L] >= r[L - 1] && r[L] > r[L + 1]) { const d = (r[L - 1] - r[L + 1]) / (2 * (r[L - 1] - 2 * r[L] + r[L + 1]) || 1); c.push([sr / (L + d), r[L] - 0.05 * Math.log2(L / lo)]); }
+      if (c.length > 7) { const h = c.shift(); c.sort((a, b) => b[1] - a[1]); c.length = 6; c.unshift(h); } }
+    F.push(c);
+  }
+  let S = F[0].map(c => c[1]); const back = [];
+  for (let k = 1; k < N; k++) { const bk = [], ns = F[k].map(([f, g]) => { let b = -1e9, bi = 0; F[k - 1].forEach(([p], q) => { const v = S[q] - (f && p ? Math.min(1.2, 1.6 * Math.abs(Math.log2(f / p))) : f || p ? 0.12 : 0); if (v > b) { b = v; bi = q; } }); bk.push(bi); return b + g; }); back.push(bk); S = ns; }
+  let q = S.indexOf(Math.max(...S)); const f0 = new Array(N); for (let k = N - 1; k >= 0; k--) { f0[k] = F[k][q][0]; if (k) q = back[k - 1][q]; }
+  return {f0, amp, hop, med: median(f0.filter(f => f)) || 160};
+}
 const SCALE = [0, 2, 4, 7, 9];
 const snap = (f, key) => { const m = 69 + 12 * Math.log2(f / 440); let b = 0, bd = 99; for (let o = 2; o < 8; o++) for (const s of SCALE) { const n = key + s + 12 * o, d = Math.abs(n - m); if (d < bd) { bd = d; b = n; } } return 440 * Math.pow(2, (b - 69) / 12); };
 // 목표 높이 곡선: tune 0=말하듯, 1=음계에 딱
@@ -161,7 +177,7 @@ function synth(x, o) { x = clean(x); const T = track(x); return finish(vocode(x,
 function chick(x, o) {
   x = clean(x); const T0 = track(x), r = Math.max(1, Math.min(1.75, o.form * Math.pow(210 / T0.med, 0.32))) * jit(0.03), y = resamp(x, r), T = track(y), J = jit(0.04), n = T.f0.length, P = [];
   let last = 1; for (let i = 0; i < n; i++) { const f = T.f0[i]; if (f) last = Math.pow(f / T.med, o.wide); P.push(last); }
-  let S = P.slice(); for (let k = 0; k < 3; k++) S = S.map((v, i) => ((S[i - 1] ?? v) + v * 2 + (S[i + 1] ?? v)) / 4);
+  let S = P.slice(); for (let k = 0; k < 10; k++) S = S.map((v, i) => ((S[i - 1] ?? v) + v * 2 + (S[i + 1] ?? v)) / 4);
   const ends = []; for (let i = 0; i < n; i++) if (T.f0[i]) { let q = i + 1; while (q < n && !T.f0[q]) q++; if ((q - i) * T.hop > 0.14 || q >= n) ends.push(i); }
   const C = S.map((v, i) => o.pitch * J * Math.max(0.78, Math.min(1.4, v)) * (1 + 0.012 * Math.sin(2 * Math.PI * 5 * i * T.hop)));
   ends.forEach(e => { const L = Math.round(0.16 / T.hop); for (let k = 0; k <= L; k++) if (e - L + k >= 0) C[e - L + k] *= 1 + o.lift * Math.pow(k / L, 1.6); });
@@ -171,26 +187,29 @@ function chick(x, o) {
 }
 // 퐁퐁: 음절마다 소리를 동글게 끊고 음을 톡 튕김. pop=방울 소리 크기, cut=끊는 세기
 function beats(T) {   // 세기의 골짜기에서 음절을 나눔
-  const a = T.amp, n = a.length, h = T.hop, top = a.slice().sort((p, q) => q - p)[Math.floor(n * 0.05)] || 0.01, th = top * 0.14, sm = a.map((v, i) => ((a[i - 1] ?? v) + 2 * v + (a[i + 1] ?? v)) / 4), on = []; let i = 0;
+  const a = T.amp, n = a.length, h = T.hop, top = a.slice().sort((p, q) => q - p)[Math.floor(n * 0.05)] || 0.01, th = top * 0.14, sm = [0, 0, 0].reduce(p => p.map((v, i) => ((p[i - 1] ?? v) + 2 * v + (p[i + 1] ?? v)) / 4), a), on = []; let i = 0;
   while (i < n) { if (sm[i] < th) { i++; continue; } let j = i + 1, pk = sm[i]; while (j < n && sm[j] >= th && (j - i) * h < 0.34) { pk = Math.max(pk, sm[j]); if ((j - i) * h >= 0.13 && sm[j] < pk * 0.72 && sm[j] <= (sm[j + 1] ?? 0)) break; j++; } if ((j - i) * h >= 0.05) { const L = on[on.length - 1]; if (L && (j - i) * h < 0.09 && (i - L[1]) * h < 0.03) L[1] = j; else if (!L || (i - L[0]) * h >= 0.12) on.push([i, j, pk / top]); else L[1] = j; } i = Math.max(j, i + 1); }
   return on;   // 너무 짧은 조각은 앞 글자에 붙여 더듬는 느낌을 막음
 }
 const drop = (out, t0, f, amp, len = 0.075) => { const s = Math.floor(t0 * VSR), m = Math.floor(len * VSR); let ph = 0; for (let i = 0; i < m && s + i < out.length; i++) { const u = i / m; ph += 2 * Math.PI * f * (0.62 + 0.75 * Math.pow(u, 0.6)) / VSR; if (s + i >= 0) out[s + i] += Math.sin(ph) * amp * Math.min(1, i / 60) * Math.exp(-3.2 * u) * (1 - u); } };
 function pong(x, o) {
   x = clean(x); const T0 = track(x), r = Math.max(1, Math.min(1.75, o.form * Math.pow(210 / T0.med, 0.32))) * jit(0.03), y = resamp(x, r), T = track(y), B = beats(T), J = jit(0.04), n = T.amp.length, NOTE = [0, 4, 2, 7, 4, 9, 5, 2], C = new Array(n).fill(o.pitch * J), sp = (o.speed || 1) / r;
-  B.forEach(([a, b], k) => { const fs = T.f0.slice(a, b).filter(f => f), base = o.pitch * J * Math.pow(Math.max(0.8, Math.min(1.3, fs.length ? median(fs) / T.med : 1)), o.wide) * Math.pow(2, NOTE[k % NOTE.length] * o.play / 12); for (let i = a; i < (B[k + 1] ? B[k + 1][0] : n); i++) { const t = (i - a) * T.hop; C[i] = base * (1 + o.spring * (Math.exp(-t / 0.05) * -0.9 + Math.exp(-t / 0.11) * 0.75)); } });
+  // 음을 고정하지 않고 말하던 억양을 부드럽게 따라감(오토튠 느낌 없앰). play가 있으면 멜로디를 조금 섞음
+  let last = 1, S = T.f0.map(f => { if (f) last = Math.max(0.74, Math.min(1.42, f / T.med)); return Math.pow(last, o.wide); }); for (let k = 0; k < 14; k++) S = S.map((v, i) => ((S[i - 1] ?? v) + v * 2 + (S[i + 1] ?? v)) / 4);
+  const dr = Math.random() * 6; for (let i = 0; i < n; i++) C[i] = o.pitch * J * S[i] * (1 + 0.018 * Math.sin(i * T.hop * 7.3 + dr) + 0.012 * Math.sin(i * T.hop * 12.7));
+  B.forEach(([a, b], k) => { for (let i = a; i < (B[k + 1] ? B[k + 1][0] : n); i++) { const t = (i - a) * T.hop; C[i] *= Math.pow(2, NOTE[k % NOTE.length] * o.play / 12) * (1 + o.spring * (Math.exp(-t / 0.06) * -0.7 + Math.exp(-t / 0.12) * 0.6)); } });
   const v = o.voice ? lowpass(psola(y, T, C, sp), 6200) : new Float32Array(Math.floor(y.length / sp) + 800), H = T.hop / sp * VSR; let pk = 1e-6; for (const q of v) pk = Math.max(pk, Math.abs(q));
-  const g = new Float32Array(v.length).fill(1 - o.cut); B.forEach(([a, b], k) => { const s = Math.floor(a * H), e = Math.floor((B[k + 1] ? Math.min(B[k + 1][0], b + 4) : b + 4) * H), L = (b - a) * H; for (let i = s; i < e && i < g.length; i++) { const u = (i - s) / L; g[i] = 1 - o.cut + o.cut * Math.min(1, (i - s) / 160) * (u < 0.35 ? 1 : Math.exp(-(u - 0.35) * 2.6)); } });
+  const g = new Float32Array(v.length).fill(1 - o.cut); B.forEach(([a, b], k) => { const s = Math.floor(a * H), e = Math.floor((B[k + 1] ? Math.min(B[k + 1][0], b + 8) : b + 8) * H), L = (b - a) * H; for (let i = s; i < e && i < g.length; i++) { const u = (i - s) / L; g[i] = 1 - o.cut + o.cut * Math.min(1, (i - s) / 160) * (u < 0.35 ? 1 : Math.exp(-(u - 0.35) * 2.6)); } });
   let q = g[0] || 0; for (let i = 0; i < v.length; i++) { q += (g[i] - q) * 0.012; v[i] = v[i] / pk * q; }
-  B.forEach(([a, , w], k) => drop(v, a * H / VSR + 0.004, C[Math.min(n - 1, a + 3)] * o.drop, o.pop * (0.6 + 0.4 * w), o.len));
+  B.forEach(([a, , w], k) => drop(v, a * H / VSR + 0.004, C[Math.min(n - 1, a + 6)] * o.drop, o.pop * (0.6 + 0.4 * w), o.len));
   return finish(v, {bright: 0.2, lo: 150});
 }
 const TUNE = [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 5, 4, 2, 0];
 const VERS = [
-  ['퐁1', '살짝 퐁퐁', '말이 잘 들리고 글자마다 톡', x => pong(x, {voice: 1, pitch: 235, form: 1.24, wide: 0.9, play: 0.35, spring: 0.45, cut: 0.55, pop: 0.3, drop: 2, len: 0.07})],
-  ['퐁2', '통통 퐁퐁', '공 튀기듯 크게 튐', x => pong(x, {voice: 1, pitch: 218, form: 1.28, wide: 0.7, play: 0.7, spring: 0.9, cut: 0.85, pop: 0.42, drop: 2, len: 0.09, speed: 1.03})],
-  ['퐁3', '물방울 퐁퐁', '방울 소리 속에서 말함', x => pong(x, {voice: 1, pitch: 208, form: 1.24, wide: 0.7, play: 0.8, spring: 0.7, cut: 0.8, pop: 0.85, drop: 3, len: 0.12})],
-  ['퐁4', '퐁퐁만', '말은 안 들리고 방울만', x => pong(x, {voice: 0, pitch: 215, form: 1.2, wide: 0.8, play: 0.9, spring: 0.6, cut: 0.5, pop: 1, drop: 2, len: 0.17})],
+  ['퐁1', '살짝 퐁퐁', '자연스럽게 말하면서 톡톡', x => pong(x, {voice: 1, pitch: 240, form: 1.24, wide: 1.25, play: 0, spring: 0.22, cut: 0.4, pop: 0.26, drop: 2, len: 0.07})],
+  ['퐁2', '통통 퐁퐁', '억양이 살아 있고 더 튐', x => pong(x, {voice: 1, pitch: 250, form: 1.28, wide: 1.5, play: 0, spring: 0.38, cut: 0.6, pop: 0.38, drop: 2, len: 0.085, speed: 1.03})],
+  ['퐁3', '물방울 퐁퐁', '방울 소리가 더 큼', x => pong(x, {voice: 1, pitch: 235, form: 1.24, wide: 1.25, play: 0, spring: 0.26, cut: 0.5, pop: 0.7, drop: 2.6, len: 0.11})],
+  ['퐁4', '퐁퐁만', '말은 안 들리고 방울만', x => pong(x, {voice: 0, pitch: 230, form: 1.2, wide: 1.6, play: 0.15, spring: 0.4, cut: 0.5, pop: 1, drop: 2, len: 0.17})],
   ['1', '아기 병아리', '작고 보송보송함', x => chick(x, {pitch: 300, form: 1.28, wide: 1.2, lift: 0.18, speed: 1.02})],
   ['2', '신난 병아리', '더 작고 쫑알쫑알', x => chick(x, {pitch: 350, form: 1.38, wide: 1.45, lift: 0.28, speed: 1.12})],
   ['3', '졸린 병아리', '낮고 포근함', x => chick(x, {pitch: 255, form: 1.24, wide: 1, lift: 0.1, speed: 0.95, round: 5000})],
