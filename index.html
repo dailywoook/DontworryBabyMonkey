@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>말못숭</title>
-<link rel="modulepreload" href="app.9f1749424d.js">
+<link rel="modulepreload" href="app.c8eb0352ef.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -242,7 +242,7 @@ body.map .acts .ghost{flex:1!important}
 body.map .acts .main{flex:1.6!important}
 body.map .acts button:disabled{opacity:.5}
 /* 듣기 · 목소리 심기 화면: 아래 카드가 바뀜 */
-.sheet{pointer-events:auto;padding:16px 16px 18px;background:rgba(6,13,36,.9);border:1px solid rgba(156,192,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:14px;font-family:'IBM Plex Sans KR',sans-serif;font-weight:300;color:#e6ecff}
+:where(section).sheet{pointer-events:auto;padding:16px 16px 18px;background:rgba(6,13,36,.9);border:1px solid rgba(156,192,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:14px;font-family:'IBM Plex Sans KR',sans-serif;font-weight:300;color:#e6ecff}
 .sheet[hidden]{display:none}
 body.sheet #card,body.sheet .joy{display:none!important}
 body.map .logo{display:block!important;align-self:center;font:400 13px 'IBM Plex Sans KR',sans-serif!important;letter-spacing:.16em!important;color:#9fb7ff!important}
@@ -268,7 +268,7 @@ body.map header{align-items:center!important}
 .play svg{width:24px;height:24px}
 .shNote{margin:0;font-size:12px;line-height:1.6;color:#8ea2d4;text-align:center}
 .row2{display:flex;gap:10px}
-.row2 button,.sheet>div>.main,#rcPlant{height:46px;font:400 14px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+.row2 button,:where(section).sheet>div>.main,#rcPlant{height:46px;font:400 14px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
 .row2 .ghost{flex:1;border-radius:0!important;color:#e6ecff;background:rgba(10,20,60,.35);border:1px solid rgba(200,215,255,.32)}
 .row2 .ghost.on{color:#ffb45a;border-color:rgba(255,176,92,.6)}
 .shLbl{margin:0;font-size:15px;color:#f2f5ff}.shLbl::before{content:'> ';color:#ffb45a}
@@ -282,7 +282,7 @@ body.map header{align-items:center!important}
 .rec.on i{width:24px;height:24px}
 .shHint{margin:0;font-size:13px;color:#b7c5ea}
 #rcPlant{width:100%;border:0}
-.sheet button:focus-visible{outline:1px solid #fff;outline-offset:3px}
+:where(section).sheet button:focus-visible{outline:1px solid #fff;outline-offset:3px}
 /* 아래 조작 줄: 방향키 · 녹음 · 듣기 (게임 패드처럼 한 줄) */
 body.map #ctrl{display:flex;align-items:center;gap:10px;margin-top:12px;pointer-events:auto}
 body.map #ctrl .joy{margin:0!important;width:104px!important;height:104px!important;flex:none}
@@ -365,7 +365,7 @@ body.map #ctrl .acts button{flex:none!important;width:104px!important;max-width:
 .pin:not(.me){border-radius:999px!important;padding:4px 12px!important;font-family:'IBM Plex Sans KR','Noto Sans KR',sans-serif!important;font-size:13px!important;letter-spacing:0!important}
 /* 듣기 시트: 필요한 것만 · 뒤로가기 없음(바깥 누르면 닫힘) */
 #shBack{display:none!important}
-.sheet.ls .shTop{display:none!important}
+:where(section).sheet.ls .shTop{display:none!important}
 .wave{justify-content:center!important;gap:3px!important}
 .wave i{flex:none!important;width:5px!important;max-width:none!important;transition:height .06s linear}
 .play{background-color:var(--b-pri)!important;color:#24160a!important;border:0!important;box-shadow:0 0 10px rgba(255,180,90,.7),0 0 26px rgba(255,170,80,.35)!important}
@@ -414,8 +414,8 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 #shListen .ago{margin-left:0}
 .lsX{margin-left:auto;width:44px;height:44px;margin-top:-12px;margin-right:-12px;display:grid;place-items:center;background:transparent;border:0;color:#c9d4f2;cursor:pointer}
 .lsX svg{width:20px;height:20px}
-.sheet.ls{padding-bottom:28px!important}
-.sheet.rc .shTop{display:none!important}   /* 녹음 창: 큰 제목 없이 장소만 */
+:where(section).sheet.ls{padding-bottom:28px!important}
+:where(section).sheet.rc .shTop{display:none!important}   /* 녹음 창: 큰 제목 없이 장소만 */
 #shRec .ago{margin-left:0}
 #shRec:not([hidden]){display:flex;flex-direction:column;gap:22px;padding-bottom:6px}   /* 녹음 창 간격 */
 #shRec .recBox{gap:18px;margin:4px 0}
@@ -481,6 +481,6 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 <div id="pins"></div>
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
-<script type="module" src="app.9f1749424d.js"></script>
+<script type="module" src="app.c8eb0352ef.js"></script>
 </body>
 </html>

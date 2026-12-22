@@ -1,7 +1,7 @@
 // 말못숭 서비스 워커: 앱 껍데기와 3D 라이브러리·글꼴을 기기에 저장해 두고 빨리 띄움
 // 목소리 서버(Supabase)는 저장하지 않음: 늘 새로 받아야 하고, 남의 목소리를 기기에 남기지 않기 위해
-const V = 'malmotsung-9f1749424d';
-const SHELL = ['./', './index.html', './app.9f1749424d.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const V = 'malmotsung-c8eb0352ef';
+const SHELL = ['./', './index.html', './app.c8eb0352ef.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CACHE_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
