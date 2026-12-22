@@ -715,6 +715,31 @@ function buildTrees() {
 }
 const flushWins = () => { inst(winGeo, winLit[0], wins.lit0); inst(winGeo, winLit[1], wins.lit1); inst(winGeo, winDark, wins.dark); };
 
+// ---- 빈 땅 채우기: 숲만 보이지 않게 동네마다 건물·랜드마크를 더 세움 ----
+const shopMats = [0xf0f4fc, 0xdfe6f8, 0xc9d3f0, 0xf3e7d6, 0xe7d9f2].map(c => std(c, {roughness: 0.8}));
+function bldg(x, z, w, d, fl, {mat = shopMats[0], roof = roofC, label = null, lc = '#ffd166', lit = 0.45} = {}) {
+  const fh = 0.7, h = 0.5 + fl * fh;
+  box(w, h, d, mat, x, h / 2, z); box(w + 0.14, 0.12, d + 0.14, roof, x, h + 0.06, z);
+  windows(x, z, w, d, fl, fh, 0.55, 'nsew', lit);
+  if (label) {   // 옥상 간판
+    const sw = Math.min(w * 0.95, 0.34 * [...label].length + 0.7);
+    const sg = sign(label, sw, 0.52, {bg: '#0d1238', fg: lc, font: 700, glowK: 1.8, border: lc}); sg.position.set(x, h + 0.5, z + d / 2 - 0.25); G.add(sg);
+    box(sw + 0.1, 0.6, 0.08, std(0x1b2350), x, h + 0.5, z + d / 2 - 0.3);
+  }
+  foot(x - w / 2 - 0.4, x + w / 2 + 0.4, z - d / 2 - 0.4, z + d / 2 + 0.4);
+  return h;
+}
+const freeAt = (x, z, w, d) => !blocked(x, z, Math.max(w, d) / 2 + 0.35);
+// 빈 자리를 찾아 n채: shop(상가 2~5층) · apt(아파트) · hanok(한옥)
+function fillTown(kind, n, lim = 62, z0 = -lim, z1 = lim) {
+  for (let tries = 0, k = 0; k < n && tries < n * 12; tries++) {
+    const x = rr(-lim, lim), z = rr(z0, z1);
+    if (kind === 'hanok') { const w = rr(2.2, 2.9), d = rr(1.7, 2.0), ry = R() < 0.5 ? 0 : Math.PI / 2; if (!freeAt(x, z, w + 0.8, d + 0.8)) continue; hanok(x, z, w, d, ry); k++; continue; }
+    const apt = kind === 'apt', w = apt ? rr(4.8, 6.2) : rr(2.4, 4), d = apt ? 1.8 : rr(2.4, 3.6), fl = apt ? Math.floor(rr(7, 11)) : Math.floor(rr(2, 6));
+    if (!freeAt(x, z, w, d)) continue;
+    bldg(x, z, w, d, fl, {mat: shopMats[k % shopMats.length], lit: apt ? 0.45 : 0.55}); k++;
+  }
+}
 // ========== 서현역 ==========
 G = world.seohyeon; blocks = []; wins = {lit0: [], lit1: [], dark: []};
 buildRoads({north: true});
@@ -858,6 +883,12 @@ foot(-13.4, -12.8, -14, 3);
   const pl = new THREE.PointLight(0xff9a50, 38, 14, 1.8); pl.position.y = 2.2; g.add(pl);
   G.add(g);
 }
+// 더 세운 랜드마크: 분당제생병원 · 분당도서관 · 서현 먹자골목
+{ const h = bldg(30, -10, 8, 6, 7, {label: '분당제생병원', lc: '#7dffb0'});
+  const cr = sign('+', 0.9, 0.9, {bg: '#ffffff', fg: '#e0303a', font: 800, glowK: 1.4}); cr.position.set(26.5, h - 0.8, -6.95); G.add(cr); }
+if (freeAt(-31, 12.6, 6, 3.4)) bldg(-31, 12.6, 6, 3.4, 3, {mat: shopMats[3], label: '분당도서관', lc: '#ffe3a6', lit: 0.65});
+[[17, 14.2], [20.6, 14.2], [24.2, 14.2], [27.8, 14.2], [31.4, 14.2], [17, 18.4], [20.6, 18.4], [24.2, 18.4]].forEach(([x, z], i) => { if (freeAt(x, z, 3.2, 3)) bldg(x, z, 3.2, 3, 2 + (i % 3), {mat: shopMats[i % 5], lit: 0.7, label: i === 0 ? '서현 먹자골목' : null, lc: '#ff9ad5'}); });
+fillTown('apt', 6); fillTown('shop', 20); fillTown('shop', 18, 60, 12, 58);   // 카메라 쪽(남쪽)도 숲만 있지 않게
 flushWins(); buildTrees();
 
 // ========== 행궁동 (수원 화성) ==========
@@ -910,10 +941,17 @@ buildRoads({north: false});
  [6.2, 11.4, 2.4, 1.8, -Math.PI / 2], [6.2, 15.0, 2.2, 1.8, -Math.PI / 2], [10.0, 12.6, 2.6, 1.9, 0], [13.6, 12.6, 2.4, 1.9, 0],
  [10.6, -3.0, 2.6, 1.9, 0], [14.2, -3.0, 2.4, 1.9, 0], [-11.4, -2.6, 2.2, 1.8, 0]].forEach(([x, z, w, d, ry]) => hanok(x, z, w, d, ry));
 { const s = sign('행궁동 벽화골목', 2.6, 0.46, {bg: '#2a1a12', fg: '#ffd9a0', font: 700, glowK: 1.6, border: '#c79a3a'}); s.position.set(-4.4, 2.2, 10.0); G.add(s); box(0.1, 2.2, 0.1, woodD, -5.7, 1.1, 10.0); box(0.1, 2.2, 0.1, woodD, -3.1, 1.1, 10.0); }
+// 더 세운 랜드마크: 팔달문 · 수원화성박물관 · 팔달문시장 · 한옥 마을
+pavilion(14, 36, 5.2, 3.2, 0.6, {board: '팔달문'}); foot(10.4, 17.6, 33.4, 38.6);
+bldg(26, -10, 7, 4.5, 2, {mat: shopMats[3], roof: std(0x5a68a6, {roughness: 0.6}), label: '수원화성박물관', lc: '#ffe3a6', lit: 0.6});
+[0, 1, 2, 3, 4, 5].forEach(i => { const x = 22 + i * 3.1, z = 30; if (freeAt(x, z, 2.8, 2.4)) bldg(x, z, 2.8, 2.4, 1, {mat: shopMats[(i + 2) % 5], lit: 0.8, label: i === 0 ? '팔달문시장' : null, lc: '#ffb45a'}); });
+fillTown('hanok', 14, 55); fillTown('shop', 8); fillTown('hanok', 10, 50, 14, 52); fillTown('shop', 6, 55, 14, 55);
 flushWins(); buildTrees();
 // ========== 강남역 사거리 (강남대로 × 테헤란로) ==========
 G = world.gangnam; blocks = []; wins = {lit0: [], lit1: [], dark: []};
 buildRoads({north: true, river: false});
+// 더 세운 랜드마크: CGV 강남
+if (freeAt(-9.5, -3.5, 4.6, 4.2)) bldg(-9.5, -3.5, 4.6, 4.2, 9, {mat: shopMats[2], label: 'CGV 강남', lc: '#ff5a64'});
 // 오피스 빌딩: 유리·흰 벽, 층마다 불 켜진 창
 const towerMats = [glass, std(0x9fb0e8, {roughness: 0.35, metalness: 0.3, emissive: 0x24387a, emissiveIntensity: 0.35}), wallW, std(0x3a4880, {roughness: 0.3, metalness: 0.45, emissive: 0x1a2a6a, emissiveIntensity: 0.4})];
 function tower(x, z, w, d, fl, k) {
@@ -969,6 +1007,7 @@ const billboards = [];
   }
   for (let i = 0; i < 40; i++) tryTower(rr(-60, 60), rr(-60, 60), rr(2.4, 3.4), rr(2.4, 3.4), Math.floor(rr(3, 8)), k++);
 }
+fillTown('shop', 14); fillTown('shop', 14, 60, 12, 58);
 flushWins(); buildTrees();
 G = world.seohyeon;
 // 세 동네를 한 지도로 이어 붙임. 불빛(점 조명)은 휴대폰 부담을 줄이려고 지금 보고 있는 동네 것만 켬
@@ -1143,6 +1182,13 @@ const LMK = [
   {reg: 'seohyeon', name: '분당구청', p: [-36, -4], y: 5.2},
   {reg: 'seohyeon', name: '탄천', p: [-18, -24], y: 1.2},
   {reg: 'seohyeon', name: '서현초등학교', p: [12, 26], y: 3.6},
+  {reg: 'seohyeon', name: '분당제생병원', p: [30, -10], y: 6.6},
+  {reg: 'seohyeon', name: '분당도서관', p: [-31, 12.6], y: 3.6},
+  {reg: 'seohyeon', name: '서현 먹자골목', p: [24, 16], y: 3.4},
+  {reg: 'gangnam', name: 'CGV 강남', p: [-9.5, -3.5], y: 8},
+  {reg: 'haenggung', name: '팔달문', p: [14, 36], y: 4.6},
+  {reg: 'haenggung', name: '수원화성박물관', p: [26, -10], y: 3},
+  {reg: 'haenggung', name: '팔달문시장', p: [29.8, 30], y: 2},
   {reg: 'gangnam', name: '강남역 사거리', p: [0, 6], y: 0.6},
   {reg: 'gangnam', name: '강남스퀘어', p: [7.2, -3.2], y: 4.2},
   {reg: 'gangnam', name: '삼성타운', p: [-10, 16], y: 19.5},
