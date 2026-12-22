@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="말못숭">
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Sans+KR:wght@300;400&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Sans+KR:wght@300;400&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070f2a;--ink:#e9eeff;--mute:#a9b8e2;--amber:#ffb45a;--px:'DotGothic16',monospace}
 *{box-sizing:border-box;min-width:0}
@@ -398,6 +398,14 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 .lsX{margin-left:auto;width:36px;height:36px;margin-top:-8px;margin-right:-8px;display:grid;place-items:center;background:transparent;border:0;color:#c9d4f2;cursor:pointer}
 .lsX svg{width:20px;height:20px}
 .sheet.ls{padding-bottom:28px!important}
+.sheet.rc .shTop{display:none!important}   /* 녹음 창: 큰 제목 없이 장소만 */
+#shRec .ago{margin-left:0}
+#shRec:not([hidden]){display:flex;flex-direction:column;gap:22px;padding-bottom:6px}   /* 녹음 창 간격 */
+#shRec .recBox{gap:18px;margin:4px 0}
+#shRec .chips{gap:10px}
+#shRec .rcSub:not(:has(button:not([hidden]))){display:none}
+#shRec>*{flex:none}
+#shRec #rcPlant{margin-top:6px;flex:none!important}
 /* 이름표·핀도 같은 도트 글꼴 */
 .pin,.lmk{font-family:'DotGothic16',monospace!important;letter-spacing:.03em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -441,11 +449,10 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 <div class="row2"><button class="ghost" id="lsLike"><svg class="px" viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v1H1zM6 0h2v1H6zM0 1h4v1H0zM5 1h4v1H5zM0 2h9v2H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z"/></svg><span>공감</span></button><button class="ghost" id="lsReport"><svg class="px" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h1v9H1zM2 0h5v1H2zM2 1h6v1H2zM2 2h7v1H2zM2 3h6v1H2zM2 4h5v1H2z"/></svg><span>신고</span></button></div>
 </div>
 <div id="shRec">
-<p class="shLbl">목소리 변조</p>
+<div class="tags"><span class="ago" id="rcPlace">서현역 광장</span><button type="button" class="lsX" id="rcClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="chips" id="chips" role="group" aria-label="변조 방식"></div>
-<div class="recBox"><div class="recT"><span id="rcT">00:00</span><small> / 00:30</small></div><button class="rec" id="rcBtn" aria-label="녹음 시작"><i></i></button><p class="shHint" id="rcHint">눌러서 녹음</p></div>
-<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>들어보기</button><button type="button" class="ghost" id="rcUp">녹음 파일 올리기</button></div>
-<p class="shNote">원래 목소리는 휴대폰 밖으로 나가지 않아요</p>
+<div class="recBox"><div class="recT"><span id="rcT">00:00</span><small> / 00:30</small></div><button class="rec" id="rcBtn" aria-label="녹음 시작"><i></i></button></div>
+<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>들어보기</button></div>
 <button class="main" id="rcPlant" disabled>두고 가기 🐒</button>
 </div>
 </section>
@@ -1081,9 +1088,10 @@ function followRegion() {   // 카메라가 보는 곳이 다른 동네로 넘�
   for (const k in world) world[k].visible = Math.abs(target.x - OFF[k]) < 135;   // 멀리 있는 동네는 그리지 않음(속도)
   if (Math.abs(target.x - OFF[REG]) < 82) return;
   const r = regOf(target.x); if (r === REG) return;
-  REG = r; G = world[r]; lightsFor(r);
-  if (soStage === 'ready' && !sheetOn && Date.now() > msgUntil) homeLabel();
+  REG = r; G = world[r]; lightsFor(r);   // 조명·그리기만 카메라 기준, 제목은 원숭이 기준
 }
+let lastMR = 'seohyeon';
+function followMonkeyRegion() { const mr = regOf(M.position.x); if (mr === lastMR) return; lastMR = mr; if (soStage === 'ready' && !sheetOn && Date.now() > msgUntil) homeLabel(); }
 
 // 차: 우측통행으로 찻길을 오가고, 교차로에선 신호(18초 주기)에 맞춰 멈췄다 감
 const cars = [];
@@ -1305,7 +1313,7 @@ let dist = 80;
 function size() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
   renderer.setSize(w, h, false); composer.setSize(w, h);
-  bloom.resolution.set(w * pr / 3, h * pr / 3);
+  bloom.setSize(w * pr / 1.5, h * pr / 1.5);   // 안에서 다시 반으로 줄어 1/3 해상도
   post.uniforms.res.value.set(w * pr, h * pr);
   camera.aspect = w / h; camera.setViewOffset(w, h, 0, h * 0.06, w, h); camera.updateProjectionMatrix();
   dist = w / h < 0.8 ? 92 : w / h < 1.3 ? 78 : 66;
@@ -1316,7 +1324,7 @@ addEventListener('resize', size); size();
 const QPR = [Math.min(devicePixelRatio, 1.5), Math.min(devicePixelRatio, 1.2), 1];
 let qLv = 0, qSum = 0, qN = 0, qSkip = 60;
 function tuneQuality(dt) {
-  if (soStage !== 'ready' || document.hidden || dt <= 0 || dt >= 0.05) return;   // 탭 전환 같은 튐은 빼고 잼
+  if (soStage !== 'ready' || document.hidden || dt <= 0 || dt > 0.5) return;   // 실제 프레임 간격으로 잼(탭 전환 같은 큰 튐만 뺌)
   if (qSkip > 0) { qSkip--; return; }
   qSum += dt; qN++;
   if (qN < 120) return;
@@ -1389,6 +1397,9 @@ const MU = {body: new THREE.Group(), head: new THREE.Group(), legL: new THREE.Gr
 MU.body.position.y = 0.1; M.add(MU.body); MU.body.add(MU.head, MU.legL, MU.legR, MU.armL, MU.armR, MU.tail); MU.head.add(MU.eyes);
 // 원숭이 전용 반사 환경(사이클 렌더 같은 부드러운 반사·명암) — 도시엔 영향 없음
 const monkeyEnv = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+// 나무·건물에 가려진 부분만 주황 실루엣으로 보임(깊이가 '더 멀 때'만 그려짐)
+// 원숭이보다 먼저 그려서(원숭이 자신의 깊이는 아직 없음) 원숭이 몸끼리 겹친 곳에는 생기지 않음
+const ghostMat = new THREE.MeshBasicMaterial({color: 0x7a4a1c, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false});
 const mkMat = (src) => {
   const n = src.name || '', c = src.color.clone();
   const o = {color: c, roughness: 0.62, metalness: 0, flatShading: true, fog: false, envMap: monkeyEnv, envMapIntensity: 0.35, emissive: c.clone(), emissiveIntensity: 0.05};
@@ -1428,7 +1439,8 @@ function splitX(geo) {                    // 미러로 합쳐진 양쪽 다리�
       if (fp) { let g = fp.geo.index ? fp.geo.toNonIndexed() : fp.geo; g.deleteAttribute('normal'); if (g.attributes.uv) g.deleteAttribute('uv');
         g = mergeVertices(g, 1e-4); g.computeVertexNormals(); fp.geo = g;
         fp.mt = fp.mt.clone(); fp.mt.flatShading = false; fp.mt.needsUpdate = true; } }
-    const add = (grp, geo, mt, piv) => { if (piv) geo.translate(-piv.x, -piv.y, -piv.z); const m = new THREE.Mesh(geo, mt); m.castShadow = true; m.layers.enable(1); grp.add(m); };
+    const add = (grp, geo, mt, piv) => { if (piv) geo.translate(-piv.x, -piv.y, -piv.z); const m = new THREE.Mesh(geo, mt); m.castShadow = true; m.layers.enable(1); m.renderOrder = 2; grp.add(m);
+      const gh = new THREE.Mesh(geo, ghostMat); gh.renderOrder = 1; m.add(gh); };   // 가려지면 비춰 보이는 실루엣
     // 머리: 목(머리 아랫면)을 축으로
     const hb = bb(parts.filter(p => p.where === 'head').map(p => p.geo)), hp = new THREE.Vector3(0, hb.min.y + 0.25, (hb.min.z + hb.max.z) / 2);
     MU.head.position.copy(hp);
@@ -1750,7 +1762,7 @@ function occList(reg) {
   return OCC[reg] = L;
 }
 function stepOcc(dt) {
-  const L = occList(REG), on = soStage === 'ready';
+  const L = occList(regOf(M.position.x)), on = soStage === 'ready';   // 원숭이가 있는 동네 기준
   occTo.set(M.position.x, M.position.y + 0.8, M.position.z);
   const far = camera.position.distanceTo(occTo) - 0.6;
   occRay.origin.copy(camera.position); occRay.direction.copy(occTo).sub(camera.position).normalize();
@@ -1767,7 +1779,7 @@ function stepOcc(dt) {
   }
 }
 function frame() {
-  const t = clock.getElapsedTime(), dt = Math.min(Math.max(t - lastT, 0), 0.05); lastT = t;
+  const t = clock.getElapsedTime(), rawDt = t - lastT, dt = Math.min(Math.max(rawDt, 0), 0.05); lastT = t;
   mark.visible = !!mGoal && (soStage === 'pick' || soStage === 'ready');
   if (mark.visible) { mark.position.set(mGoal.x, 0.08, mGoal.z); mark.scale.setScalar(1 + (still ? 0 : Math.sin(t * 6) * 0.12)); }
   stepMonkey(t, dt);
@@ -1783,7 +1795,8 @@ function frame() {
   if (soStage === 'hero' || soStage === 'name') e = 0;
   else if (revT0 >= 0 && !still) { const k = Math.min(1, (t - revT0) / 2.8); e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
   if (e < 1) {
-    const hd = camera.aspect < 0.8 ? 12.5 : 10.5, D = hd * Math.pow(dd / hd, e), P = pol + (1.24 - pol) * (1 - e), ty = 0.95 * (1 - e);
+    // 첫 화면: 지도에서 보이는 원숭이의 두 배 크기
+    const hd = dist * 0.75 / 2, D = hd * Math.pow(dd / hd, e), P = pol + (1.24 - pol) * (1 - e), ty = 0.95 * (1 - e);
     camera.position.set(target.x + Math.sin(az) * Math.sin(P) * D, ty + Math.cos(P) * D, target.z + Math.cos(az) * Math.sin(P) * D);
     camera.lookAt(target.x, ty, target.z);
   } else {
@@ -1825,8 +1838,10 @@ function frame() {
     v.copy(s.anchor).project(camera);
     const py = (-v.y * 0.5 + 0.5) * innerHeight, vis = v.z < 1 && py > uiTop && py < uiBot && Math.abs(v.x) < 1.05;   // 위·아래 UI와 겹치면 숨김
     const near = soStage === 'ready' && (dd <= PIN_DD || (sheetOn && i === active));
-    s.el.style.display = vis && near && soStage === 'ready' ? '' : 'none';
-    const px = (v.x * 0.5 + 0.5) * innerWidth, hw = Math.min(s.el.offsetWidth, innerWidth - 32) / 2 || 0;
+    const show = vis && near && soStage === 'ready'; if (s.shown !== show) { s.shown = show; s.el.style.display = show ? '' : 'none'; }
+    if (!show) return;   // 숨긴 핀은 위치 계산 생략
+    if (!s.hw) s.hw = Math.min(s.el.offsetWidth, innerWidth - 32) / 2;   // 너비는 글자가 바뀔 때만 다시 잼
+    const px = (v.x * 0.5 + 0.5) * innerWidth, hw = s.hw || 0;
     s.el.style.transform = `translate(${Math.max(16 + hw, Math.min(innerWidth - 16 - hw, px))}px,${py}px) translate(-50%,-100%)`;
   });
   const showL = soStage === 'ready' && !sheetOn;
@@ -1837,7 +1852,7 @@ function frame() {
     l.el.classList.toggle('on', vis); if (vis) l.el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
   });
   if (meEl.style.display !== 'none') { v.copy(meAnchor).project(camera); meEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
-  stepOcc(dt); followRegion(); tuneQuality(dt);
+  stepOcc(dt); followRegion(); followMonkeyRegion(); tuneQuality(rawDt);
   moon.position.set(Math.round(target.x / 4) * 4 - 25, 45, Math.round(target.z / 4) * 4 - 12); moon.target.position.set(moon.position.x + 25, 0, moon.position.z + 12);   // 그림자가 보는 곳을 따라감
   post.uniforms.time.value = t;
   composer.render();
@@ -1850,7 +1865,7 @@ spots.forEach((s, i) => { s.msg = MSG[i % MSG.length]; });
 const distM = s => Math.round(Math.hypot(gX(s) - M.position.x, s.p[1] - M.position.z) * 10);
 const listEl = document.getElementById('list');
 let msgUntil = 0, placeTxt = '';
-const homeLabel = () => { typing++; l1.textContent = REGION[REG].name; l2.textContent = placeTxt; l1.insertAdjacentHTML('beforeend', '<span class="caret"></span>'); };
+const homeLabel = () => { typing++; l1.textContent = REGION[regOf(M.position.x)].name; l2.textContent = placeTxt; l1.insertAdjacentHTML('beforeend', '<span class="caret"></span>'); };
 const icSpk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>';
 let listKey = '';
 function renderList(force) {
@@ -1859,14 +1874,14 @@ function renderList(force) {
   if (!force && key === listKey) return; listKey = key;
   listEl.innerHTML = top.map(o => { const on = o.d <= HEAR; return `<li data-i="${o.i}" class="${o.i === active ? 'sel' : ''}"><span class="ic ${on ? 'on' : ''}">${icSpk}</span><span class="tx"><span class="t1">${o.s.name}</span><span class="t2">이야기 ${o.s.n}개 · ${o.d}m</span></span><span class="st ${on ? 'on' : ''}">${on ? '듣기 가능' : (o.d - HEAR) + 'm 더'}</span></li>`; }).join('');
   const moved = Math.round(Math.hypot(M.position.x - HOME.x, M.position.z - HOME.z) * 10);
-  placeTxt = moved < 20 ? '' : moved > 400 ? REGION[REG].dong : `처음 자리에서 ${moved}m · ${REGION[REG].dong}`;
+  const md = REGION[regOf(M.position.x)].dong; placeTxt = moved < 20 ? '' : moved > 400 ? md : `처음 자리에서 ${moved}m · ${md}`;
   if (soStage === 'ready' && !sheetOn && Date.now() > msgUntil && l2.textContent !== placeTxt) homeLabel();
 }
 listEl.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(+li.dataset.i); });
 const fmtD = d => d < 1000 ? d + 'm' : (d / 1000).toFixed(1) + 'km';
 setInterval(() => {
   if (!listEl.hidden) renderList(true); mainBtn();
-  spots.forEach(s => { const t = '이야기 ' + s.n + ' · ' + fmtD(distM(s)); if (s.el.textContent !== t) s.el.textContent = t; });   // 핀 캡슐: 남은 거리
+  spots.forEach(s => { const t = '이야기 ' + s.n + ' · ' + fmtD(distM(s)); if (s.el.textContent !== t) { s.el.textContent = t; s.hw = 0; } });   // 핀 캡슐: 남은 거리
 }, 300);
 
 
@@ -1880,7 +1895,7 @@ const waveEl = document.getElementById('wave'); waveEl.innerHTML = WH.map(h => `
 const STORIES = ['오늘 노을 진짜 예뻤어', '여기 붕어빵 아저씨 아직 계신가요', '막차 놓쳐서 걷는 중', '여기서 처음 고백했었는데', '회의 때 하고 싶던 말, 여기 두고 가요', '다들 괜찮은 척하는 거 맞죠'];
 function showSheet(kind) {
   sheetOn = true; document.body.classList.add('sheet'); sheet.hidden = false;
-  shL.hidden = kind !== 'listen'; shR.hidden = kind !== 'rec'; sheet.classList.toggle('ls', kind === 'listen');
+  shL.hidden = kind !== 'listen'; shR.hidden = kind !== 'rec'; sheet.classList.toggle('ls', kind === 'listen'); sheet.classList.toggle('rc', kind === 'rec');
   (kind === 'listen' ? document.getElementById('lsPlay') : document.getElementById('rcBtn')).focus({preventScroll: true});
 }
 function closeSheet() {
@@ -1889,7 +1904,7 @@ function closeSheet() {
 }
 function lsRender() {
   const s = spots[lsSpot];
-  const ag = document.getElementById('lsAgo'); ag.textContent = lsStory().mine ? '내 이야기 · 공개 대기' : lsStory().ago; ag.classList.toggle('mine', !!lsStory().mine);
+  const ag = document.getElementById('lsAgo'); ag.textContent = s.name + ' / ' + (lsStory().mine ? '내 이야기 · 공개 대기' : lsStory().ago); ag.classList.toggle('mine', !!lsStory().mine);
   lsDur = lsDurOf(lsStory()); document.getElementById('lsEnd').textContent = '0:' + String(Math.ceil(lsDur)).padStart(2, '0');
   document.getElementById('lsPrev').disabled = lsIdx === 0; document.getElementById('lsNext').disabled = lsIdx >= s.n - 1;
   lsDraw(0);
@@ -1975,15 +1990,12 @@ let rcF = 'm1', rcRaw = null, rcOut = null, rcMr = null, rcStream = null, rcChun
 const chipsEl = document.getElementById('chips');
 function chipsRender() { chipsEl.innerHTML = FILTERS.map(([id, l]) => `<button type="button" data-f="${id}" aria-pressed="${id === rcF}">${l}</button>`).join(''); }
 chipsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; rcF = b.dataset.f; chipsRender(); if (rcRaw) rcMake(true); });
-const rcFile = document.createElement('input'); rcFile.type = 'file'; rcFile.accept = 'audio/*'; rcFile.hidden = true; document.body.appendChild(rcFile);
-rcFile.addEventListener('change', () => { const f = rcFile.files[0]; rcFile.value = ''; if (f) { rcRaw = f; rcMake(true); } });
 function rcDraw(msg) {
   document.getElementById('rcT').textContent = '00:' + String(Math.min(MAX_REC, rcSec)).padStart(2, '0');
   const b = document.getElementById('rcBtn'); b.classList.toggle('on', rcOn); b.setAttribute('aria-label', rcOn ? '녹음 멈추기' : '녹음 시작');
-  document.getElementById('rcHint').textContent = msg || (rcOn ? '녹음 중 · 다시 누르면 멈춰요' : rcBusy ? '원숭이 목소리로 바꾸는 중…' : rcOut ? '다시 누르면 처음부터 녹음해요' : '눌러서 녹음');
+  if (msg) { const [a, b] = msg.split(' · '); toast(a, b || '', 'err'); }   // 안내 글자는 없애고, 문제가 생겼을 때만 빨간 토스트
   document.getElementById('rcPlant').disabled = rcOn || rcBusy || !rcOut;
   document.getElementById('rcPrev').hidden = !rcOut || rcOn;
-  document.getElementById('rcUp').hidden = rcOn;
 }
 function rcStop() {
   rcOn = false; clearInterval(rcTimer);
@@ -1992,13 +2004,13 @@ function rcStop() {
 }
 function openRec() {
   rcStop(); rcSec = 0; rcRaw = null; rcOut = null; showSheet('rec'); chipsRender(); rcDraw();
-  shT.textContent = '여기 다 두고 갑니다… 우끼'; shS.textContent = '말 못 한 거 · ' + REGION[REG].name;
+  const np = nearest(); document.getElementById('rcPlace').textContent = np && distM(np) <= 60 ? np.name : REGION[regOf(M.position.x)].name;
 }
 document.getElementById('rcBtn').addEventListener('click', async () => {
   if (rcOn) { rcStop(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { rcFile.click(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { rcDraw('이 브라우저에서는 녹음할 수 없어요'); return; }
   try { rcStream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
-  catch (e) { rcDraw('마이크를 쓸 수 없어요 · 허용한 뒤 다시 누르거나 파일을 올려 주세요'); return; }
+  catch (e) { rcDraw('마이크를 쓸 수 없어요 · 허용한 뒤 다시 눌러 주세요'); return; }
   rcRaw = null; rcOut = null; rcChunks = []; rcSec = 0;
   rcMr = new MediaRecorder(rcStream);
   rcMr.ondataavailable = e => { if (e.data.size) rcChunks.push(e.data); };
@@ -2049,7 +2061,6 @@ function toWav(buf) {
 }
 function rcPreview() { if (!rcOut) return; if (rcPrev) rcPrev.pause(); rcPrev = new Audio(rcOut.url); rcPrev.play().catch(() => {}); }
 document.getElementById('rcPrev').addEventListener('click', rcPreview);
-document.getElementById('rcUp').addEventListener('click', () => rcFile.click());
 document.getElementById('rcPlant').addEventListener('click', () => {
   if (!rcOut) return;
   // 지금 자리에서 가장 가까운 장소(60m 안)에 더하고, 없으면 이 자리에 새 장소
@@ -2058,7 +2069,7 @@ document.getElementById('rcPlant').addEventListener('click', () => {
   const story = {t: '', ago: '방금', f: rcF, url: rcOut.url, sec: rcOut.sec, mine: true};
   if (best >= 0 && bd <= 6) { spots[best].st.unshift(story); spots[best].n = spots[best].st.length; }
   else {
-    const near = best >= 0 ? spots[best].name.replace(/ 근처$/, '') + ' 근처' : REGION[mr].name;
+    const near = best >= 0 && bd <= 20 && spots[best].reg === mr ? spots[best].name.replace(/ 근처$/, '') + ' 근처' : REGION[mr].name;   // 200m 안 같은 동네 장소만 이름을 빌림
     const sp = {reg: mr, name: near, p: [mx - OFF[mr] + Math.sin(M.rotation.y) * 1.2, mz + Math.cos(M.rotation.y) * 1.2], st: [story]}; sp.n = 1;
     spots.push(sp); makeSpot(sp, spots.length - 1); sp.orb.visible = true;
   }
@@ -2067,6 +2078,7 @@ document.getElementById('rcPlant').addEventListener('click', () => {
 });
 document.getElementById('shBack').addEventListener('click', closeSheet);
 document.getElementById('lsClose').addEventListener('click', closeSheet);
+document.getElementById('rcClose').addEventListener('click', closeSheet);
 // 화면 확인용(주소에 #review 일 때만): 상태를 강제로 띄워 스크린샷을 찍는다
 if (location.hash.includes('review')) window.__rv = {occ: () => (OCC[REG] || []).filter(e => e.fm).map(e => [e.o.geometry.parameters && JSON.stringify(e.o.geometry.parameters), e.a.toFixed(2), e.o.position.toArray().map(v => v.toFixed(1)).join(',')]), toast, openListen, openRec, closeSheet, spots, makeSpot, M, setStage: v => { soStage = v; }};
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOn) closeSheet(); });
@@ -2135,7 +2147,8 @@ M.position.copy(HOME); M.rotation.y = 0.42; fall = 0; M.visible = true; meEl.sty
 rbs.classList.add('off'); joyEl.classList.add('off'); bL.style.display = 'none'; setBtns('', '다음');
 goal.set(HOME.x, 0, HOME.z); target.copy(goal);
 setStep(0); say(PAGES[0][0], PAGES[0][1]);
-setTimeout(() => { if (soStage === 'hero' && page === 0) nextPage(); }, 3000);   // 첫 소개 문구는 3초 뒤 자동으로 닉네임 단계로
+let autoNext = setTimeout(() => { if (soStage === 'hero' && page === 0) nextPage(); }, 3000);
+bP.addEventListener('click', () => clearTimeout(autoNext), {once: true});   // 직접 넘기거나 뒤로 왔을 땐 다시 자동으로 넘기지 않음   // 첫 소개 문구는 3초 뒤 자동으로 닉네임 단계로
 document.getElementById('note').textContent = '미리보기 · 서현역 광장에 서 있다고 가정해요 · 이야기는 예시예요';
 }
 </script>
