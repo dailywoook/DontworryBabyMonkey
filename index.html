@@ -1296,7 +1296,7 @@ async function loadStories() {
   mine.forEach(m => { const s = byPid[m.pid]; if (s) s.st.unshift({ago: '방금', f: m.f, sec: m.sec, url: audioURL(m.path), mine: true}); });
   spots.forEach(s => setStories(s, s.st));
 }
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const uuid = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map((v, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + v.toString(16).padStart(2, '0')).join('');   // 오래된 폰도 서버가 받는 36자 형식으로
 async function plantToServer(place, out, f) {
   if (out.blob.size > 2097152) throw new Error('too big');
   out.path = out.path || 'v3/' + uuid() + '.wav';   // 다시 시도해도 같은 파일 이름(고아 파일·중복 방지)
