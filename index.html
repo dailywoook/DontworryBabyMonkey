@@ -521,7 +521,7 @@ const box = (w, h, d, mat, x, y, z, to = G) => put3(new THREE.Mesh(new THREE.Box
 // 공통 땅 · 하천(서현: 탄천 / 행궁동: 수원천)
 flat(560, 260, std(0x1a2a5e), 0, 0, 0, scene);   // 세 동네를 한 지도로: 행궁동 · 서현역 · 강남역을 가로로 이어 붙임
 const riverMat = std(0x0b1d55, {roughness: 0.22, metalness: 0.5, emissive: 0x0a1a50, emissiveIntensity: 0.35}), riverPath = std(0x4f5272);
-for (const r of ['seohyeon', 'haenggung']) { flat(5.2, 180, riverMat, -18, 0, 0.025, world[r]); flat(1.5, 180, riverPath, -14.4, 0, 0.022, world[r]); }   // 탄천·수원천 (강남엔 없음)
+for (const [r, rx] of [['seohyeon', -18], ['haenggung', 32]]) { flat(5.2, 180, riverMat, rx, 0, 0.025, world[r]); flat(1.5, 180, riverPath, rx + 3.6, 0, 0.022, world[r]); }   // 탄천·수원천 (강남엔 없음)
 
 let blocks = [];
 const nearPlaza = () => false;   // 광장 원판 없앰: 보통 교차로
@@ -630,14 +630,14 @@ function pavilion(x, z, w, d, base, {ry = 0, board = null, two = true, doors = 3
 }
 
 // ---- 길: 찻길(차선·횡단보도) + 보도블록 인도 + 가로등 + 광장 ----
-function buildRoads({north = true, river = true}) {
+function buildRoads({north = true, river = true, rx = -18}) {   // rx: 하천 가운데 x (서현 탄천 -18, 행궁동 수원천 +32)
   const asphalt = std(0x323d6b, {roughness: 0.93});
   const vz0 = north ? -80 : 4.3, VZ1 = 80;
   flat(4, VZ1 - vz0, asphalt, 0, (VZ1 + vz0) / 2, 0.02);
   flat(150, 3.4, asphalt, 0, 6, 0.021);
   // 차선: 가운데 노란 겹선 · 흰 점선 · 횡단보도 · 정지선 (교차로와 횡단보도 위에는 차선을 긋지 않음)
   const yel = [], wht = [], m4 = (x, z, w, d) => { dummy.position.set(x, 0.026, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(w, 1, d); dummy.updateMatrix(); return dummy.matrix.clone(); };
-  const vOk = z => z < -0.5 || z > 12.5, hOk = x => (x < -6.6 || x > 6.6) && (!river || x < -21 || x > -15);
+  const vOk = z => z < -0.5 || z > 12.5, hOk = x => (x < -6.6 || x > 6.6) && (!river || x < rx - 3 || x > rx + 3);
   for (let z = vz0 + 0.5; z < VZ1; z += 1) if (vOk(z - 0.5) && vOk(z + 0.5)) yel.push(m4(-0.08, z, 0.06, 1.01), m4(0.08, z, 0.06, 1.01));
   for (let x = -74.5; x < 75; x += 1) if (hOk(x - 0.5) && hOk(x + 0.5)) yel.push(m4(x, 5.92, 1.01, 0.06), m4(x, 6.08, 1.01, 0.06));
   for (let z = vz0 + 0.6; z < VZ1; z += 2.2) if (vOk(z - 0.55) && vOk(z + 0.55)) for (const sx of [-1, 1]) wht.push(m4(sx * 1.0, z, 0.07, 1.1));
@@ -650,7 +650,7 @@ function buildRoads({north = true, river = true}) {
   inst(mk, std(0xe6ecff, {emissive: 0x8fa2e0, emissiveIntensity: 0.2, roughness: 0.6}), wht);
   // 탄천·수원천 위 다리 난간
   const rail = std(0xc3cbe8, {roughness: 0.7});
-  if (river) for (const z of [4.25, 7.75]) { box(5.8, 0.34, 0.14, rail, -18, 0.2, z); for (let x = -20.6; x <= -15.3; x += 1.3) box(0.22, 0.5, 0.22, rail, x, 0.25, z); }
+  if (river) for (const z of [4.25, 7.75]) { box(5.8, 0.34, 0.14, rail, rx, 0.2, z); for (let x = rx - 2.6; x <= rx + 2.7; x += 1.3) box(0.22, 0.5, 0.22, rail, x, 0.25, z); }
   // 인도 보도블록: 교차로 모서리는 가로 인도가 덮음
   const tile = 1.2, gap = 0.05, tiles = [], curbs = [], tc = [], dm = new THREE.Object3D();
   const A = new THREE.Color(0x5d6a9e), B = new THREE.Color(0x515d8f), Cc = new THREE.Color(0x6874a8);
@@ -663,21 +663,23 @@ function buildRoads({north = true, river = true}) {
   const rowX = (x0, x1, zc, sg) => { const n = Math.max(1, Math.round((x1 - x0) / tile)), tw = (x1 - x0) / n;
     for (let k = 0; k < n; k++) { const x = x0 + tw * (k + 0.5); for (let q = 0; q < SW_N; q++) pt(x, zc + sg * (0.55 * q - 0.22), tw, 0.6); cb(x, zc - sg * 0.56, tw - gap, 0.12); } };
   for (const [zc, sg] of [[3.7, -1], [8.3, 1]]) {
-    const w0 = river ? -13 : -75; if (river) rowX(-75, -21.2, zc, sg);   // 하천 건너 서쪽
-    if (!north && zc < 6) rowX(w0, 75, zc, sg);
-    else { rowX(w0, -2.12, zc, sg); rowX(2.12, 75, zc, sg); }
+    const gaps = [];   // 인도가 끊기는 곳: 세로 찻길, 하천(+강변 산책로)
+    if (north || zc > 6) gaps.push([-2.12, 2.12]); if (river) gaps.push([rx - 3.2, rx + 5]);
+    gaps.sort((a, b) => a[0] - b[0]); let x0 = -75;
+    for (const [a, b] of gaps) { if (a > x0) rowX(x0, a, zc, sg); x0 = Math.max(x0, b); }
+    if (x0 < 75) rowX(x0, 75, zc, sg);
   }
   const ug = new THREE.BoxGeometry(1, 1, 1);
   const tm = inst(ug, std(0xffffff, {roughness: 0.95}), tiles); tm.receiveShadow = true; tc.forEach((c, k) => tm.setColorAt(k, c));
   inst(ug, std(0xa9b4e0, {roughness: 0.7}), curbs).receiveShadow = true;
   // 가로등
   const poleMat = std(0x222a4a), bulbMat = glow(0xffc070, 5);
-  const L = [[3.15, -26], [-3.15, -14], [3.15, -2], [-3.15, 20], [3.15, 32], [14, 3.15], [26, 8.85], [-14.4, -20], [-14.4, 14], [-3.15, -44], [3.15, 48], [44, 3.15], [-30, 8.85], [-14.4, 40]].filter(([x, z]) => (north || z > 4 || Math.abs(x) > 4) && (river || Math.abs(x + 14.4) > 0.1));
+  const L = [[3.15, -26], [-3.15, -14], [3.15, -2], [-3.15, 20], [3.15, 32], [14, 3.15], [26, 8.85], [rx + 3.6, -20], [rx + 3.6, 14], [-3.15, -44], [3.15, 48], [44, 3.15], [-30, 8.85], [rx + 3.6, 40]].filter(([x, z]) => (north || z > 4 || Math.abs(x) > 4) && (river || Math.abs(x - rx - 3.6) > 0.1));
   L.forEach(([x, z], i) => {
     box(0.1, 2.2, 0.1, poleMat, x, 1.1, z); const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), bulbMat); b.position.set(x, 2.25, z); G.add(b);
     if (i < 7) { const l = new THREE.PointLight(0xffa860, 14, 9, 1.8); l.position.set(x, 2.1, z); G.add(l); }
   });
-  blocks.push([-5.1, 5.1, north ? -90 : 1.3, 90], [-80, 80, 1.3, 10.7]); if (river) blocks.push([-21, -13.4, -90, 90]);
+  blocks.push([-5.1, 5.1, north ? -90 : 1.3, 90], [-80, 80, 1.3, 10.7]); if (river) blocks.push([rx - 3, rx + 4.6, -90, 90]);
 }
 
 // ---- 뭉게 나무: 랜드마크를 비운 빈 땅만 채움 ----
@@ -689,14 +691,24 @@ sg.deleteAttribute('normal'); sg.deleteAttribute('uv'); sg = mergeVertices(sg);
     v.multiplyScalar(1 + 0.16 * n); p.setXYZ(i, v.x, v.y, v.z); }
   sg.computeVertexNormals(); }
 const sgLow = new THREE.IcosahedronGeometry(1, 1);
+const grassGeo = new THREE.ConeGeometry(0.1, 0.3, 4), flowerGeo = new THREE.IcosahedronGeometry(0.09, 0), meadowMat = std(0x22406e, {roughness: 1});
 const treeMat = std(0xffffff, {roughness: 1}), trunkMat = std(0x1b2140), trunkGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
 function buildTrees() {
   const pal = [[0x1f5cff, 0x5b93ff], [0x1847d8, 0x3f7cff], [0x123aa8, 0x2f68f0], [0x4a5f9a, 0x7d91c8], [0x2a66ff, 0x7aa6ff]];
   const blobs = [], cols = [], trunks = [], c0 = new THREE.Color(), c1 = new THREE.Color();
-  const fb = [], fc = [];
+  const fb = [], fc = [], grass = [], gcol = [], flowers = [], fcol = [];
+  const GC = [0x2f6a8a, 0x3a7a7a, 0x2c5f9a, 0x4a8a6a], FC = [0xff8fb1, 0xffd166, 0xf4f1ff, 0xff6a8a, 0xb49aff];
+  // 동네와 동네가 이어지는 가장자리(|x|>52)와 숲 군데군데는 들판: 풀·꽃, 나무는 듬성듬성
+  const meadow = (x, z) => {
+    for (let j = 0; j < 6; j++) { grass.push(new THREE.Matrix4().compose(new THREE.Vector3(x + rr(-1.1, 1.1), 0.12, z + rr(-1.1, 1.1)), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6), new THREE.Vector3(1, rr(0.7, 1.4), 1))); gcol.push(new THREE.Color(GC[Math.floor(R() * GC.length)])); }
+    for (let j = 0; j < 3; j++) if (R() < 0.7) { flowers.push(new THREE.Matrix4().makeTranslation(x + rr(-1.1, 1.1), 0.16, z + rr(-1.1, 1.1))); fcol.push(new THREE.Color(FC[Math.floor(R() * FC.length)])); }
+  };
   for (let gz = -74; gz < 74; gz += 2.25) for (let gx = -74; gx < 74; gx += 2.25) {
     const x = gx + rr(-0.9, 0.9), z = gz + rr(-0.9, 0.9), rad = rr(0.85, 1.45), far = Math.max(Math.abs(gx), Math.abs(gz)) > 44;
-    if (blocked(x, z, rad * 0.6) || R() < 0.12) continue;
+    if (blocked(x, z, rad * 0.6)) continue;
+    const field = Math.abs(gx) > 52 ? R() < 0.82 : R() < 0.14;
+    if (field) { meadow(x, z); continue; }
+    if (R() < 0.12) continue;
     const p = pal[R() < 0.22 ? 3 : Math.floor(R() * 5) % 5 === 3 ? 0 : Math.floor(R() * 5) % 5];
     const th = rr(0.35, 0.7), cy = th + rad * 0.85, k = far ? 3 : 5 + Math.floor(R() * 5);
     trunks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, th / 2, z), new THREE.Quaternion(), new THREE.Vector3(0.14, th, 0.14)));
@@ -712,6 +724,9 @@ function buildTrees() {
   const tm = inst(sg, treeMat, blobs, true); tm.receiveShadow = true; cols.forEach((c, i) => tm.setColorAt(i, c));
   const fm = inst(sgLow, treeMat, fb, true); fc.forEach((c, i) => fm.setColorAt(i, c));   // 먼 숲은 면을 줄인 나무로
   inst(trunkGeo, trunkMat, trunks, true);
+  const gm = inst(grassGeo, std(0xffffff, {roughness: 1}), grass); gcol.forEach((c, i) => gm.setColorAt(i, c));
+  const flm = inst(flowerGeo, new THREE.MeshBasicMaterial({color: 0xb8b8c8}), flowers);   // 밤에도 점점이 보이게 fcol.forEach((c, i) => flm.setColorAt(i, c));
+  flat(22, 148, meadowMat, 64, 0, 0.012); flat(22, 148, meadowMat, -64, 0, 0.012);   // 들판 바닥
 }
 const flushWins = () => { inst(winGeo, winLit[0], wins.lit0); inst(winGeo, winLit[1], wins.lit1); inst(winGeo, winDark, wins.dark); };
 
@@ -884,16 +899,15 @@ foot(-13.4, -12.8, -14, 3);
   G.add(g);
 }
 // 더 세운 랜드마크: 분당제생병원 · 분당도서관 · 서현 먹자골목
-{ const h = bldg(30, -10, 8, 6, 7, {label: '분당제생병원', lc: '#7dffb0'});
-  const cr = sign('+', 0.9, 0.9, {bg: '#ffffff', fg: '#e0303a', font: 800, glowK: 1.4}); cr.position.set(26.5, h - 0.8, -6.95); G.add(cr); }
-if (freeAt(-31, 12.6, 6, 3.4)) bldg(-31, 12.6, 6, 3.4, 3, {mat: shopMats[3], label: '분당도서관', lc: '#ffe3a6', lit: 0.65});
+{ const h = bldg(-30, -36, 8, 6, 7, {label: '분당제생병원', lc: '#7dffb0'});   // 실제로는 서현역 북서쪽
+  const cr = sign('+', 0.9, 0.9, {bg: '#ffffff', fg: '#e0303a', font: 800, glowK: 1.4}); cr.position.set(-33.5, h - 0.8, -32.95); G.add(cr); }
 [[17, 14.2], [20.6, 14.2], [24.2, 14.2], [27.8, 14.2], [31.4, 14.2], [17, 18.4], [20.6, 18.4], [24.2, 18.4]].forEach(([x, z], i) => { if (freeAt(x, z, 3.2, 3)) bldg(x, z, 3.2, 3, 2 + (i % 3), {mat: shopMats[i % 5], lit: 0.7, label: i === 0 ? '서현 먹자골목' : null, lc: '#ff9ad5'}); });
 fillTown('apt', 6); fillTown('shop', 20); fillTown('shop', 18, 60, 12, 58);   // 카메라 쪽(남쪽)도 숲만 있지 않게
 flushWins(); buildTrees();
 
 // ========== 행궁동 (수원 화성) ==========
 G = world.haenggung; blocks = []; wins = {lit0: [], lit1: [], dark: []};
-buildRoads({north: false});
+buildRoads({north: false, rx: 32});
 // 화성행궁: 담장 + 신풍루(정문) + 봉수당(정전) + 좌우 행각
 {
   const x0 = -8, x1 = 8, z0 = -17, z1 = -0.6;
@@ -913,28 +927,34 @@ buildRoads({north: false});
   flat(x1 - x0, 3.5, std(0x4a5487, {roughness: 1}), 0, z1 + 1.75, 0.021);   // 행궁 앞마당
   foot(x0 - 0.6, x1 + 0.6, z0 - 0.6, 3.0);
 }
-// 장안문 + 성곽(여장)
+// 장안문 + 북쪽 성곽(여장): 실제처럼 행궁 북쪽 멀리, 성곽이 동쪽 화홍문(수원천)까지 이어짐
 {
-  const z = -25;
+  const z = -60;
   box(8.4, 2.3, 3.4, stone, 0, 1.15, z);
   const arch = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 3.46, 20, 1, false, 0, Math.PI), std(0x0c1230)); arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 1.0, z); G.add(arch);
   box(2.1, 1.0, 3.46, std(0x0c1230), 0, 0.5, z);
   pavilion(0, z, 6.2, 2.6, 2.3, {board: '長安門'});
   const wm = std(0xaab3d6, {roughness: 0.95, flatShading: true}), mer = [];
   const wall = (xa, xb) => { const w = Math.abs(xb - xa); box(w, 1.7, 1.4, wm, (xa + xb) / 2, 0.85, z); for (let x = Math.min(xa, xb) + 0.35; x < Math.max(xa, xb); x += 0.7) { dummy.position.set(x, 1.95, z + 0.55); dummy.rotation.set(0, 0, 0); dummy.scale.set(0.5, 0.5, 0.3); dummy.updateMatrix(); mer.push(dummy.matrix.clone()); } };
-  wall(-13.4, -4.2); wall(4.2, 30);
+  wall(-40, -4.2); wall(4.2, 28.6); wall(38.6, 66);
+  { const zz = z; box(1.4, 1.7, 30, wm, 66, 0.85, zz + 15); for (let q = zz + 0.4; q < zz + 30; q += 0.7) { dummy.position.set(66 - 0.55, 1.95, q); dummy.rotation.set(0, 0, 0); dummy.scale.set(0.4, 0.5, 0.4); dummy.updateMatrix(); mer.push(dummy.matrix.clone()); } }   // 동쪽 성곽
   inst(new THREE.BoxGeometry(1, 1, 1), wm, mer, true);
-  foot(-14, 31, z - 2.4, z + 2.4);
+  foot(-41, 67, z - 2.4, z + 2.4); foot(64.6, 67.4, z, z + 30.5);
 }
-// 화홍문(수원천 수문) + 방화수류정
+// 화홍문(수원천 위 수문, 성곽에 붙음) + 방화수류정(동북각루) + 용연(연못)
 {
-  const z = -14, x = -18;
+  const z = -60, x = 32;
   box(6.6, 0.95, 2.2, stone, x, 0.48, z);
   for (let k = -2; k <= 2; k++) { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.24, 14, 1, false, 0, Math.PI), std(0x081032)); a.rotation.z = Math.PI / 2; a.rotation.y = Math.PI / 2; a.position.set(x + k * 1.15, 0.12, z); G.add(a); }
   pavilion(x, z, 3.4, 1.5, 0.95, {two: false, board: '華虹門', doors: 3});
-  box(2.6, 0.9, 2.6, stone, -24.5, 0.45, -17.5);
-  pavilion(-24.5, -17.5, 2.2, 2.0, 0.9, {two: false, doors: 1});
-  foot(-26, -12.8, -19.5, -12.8);
+  box(2.6, 0.9, 2.6, stone, x + 8, 0.45, z - 2.4);
+  pavilion(x + 8, z - 2.4, 2.2, 2.0, 0.9, {two: false, doors: 1});
+  // 용연: 방화수류정 아래 둥근 연못과 가운데 작은 섬
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(1, 36), riverMat); pond.rotation.x = -Math.PI / 2; pond.scale.set(4.2, 3.2, 1); pond.position.set(x + 9, 0.03, z - 8); G.add(pond);
+  const pe = new THREE.Mesh(new THREE.RingGeometry(1, 1.08, 40), stone); pe.rotation.x = -Math.PI / 2; pe.scale.set(4.2, 3.2, 1); pe.position.set(x + 9, 0.035, z - 8); G.add(pe);
+  const isl = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.3, 16), std(0x2a4a8a, {roughness: 1})); isl.position.set(x + 9.4, 0.15, z - 8); G.add(isl);
+  const it = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), std(0x2f68f0, {flatShading: true, roughness: 1})); it.position.set(x + 9.4, 0.95, z - 8); G.add(it);
+  foot(x - 3.6, x + 14, z - 12, z + 1.6);
 }
 // 행궁동 골목: 한옥 카페·공방 (창호 불빛)
 [[-5.6, 11.6, 2.4, 1.8, Math.PI / 2], [-5.6, 15.2, 2.2, 1.8, Math.PI / 2], [-5.6, 18.6, 2.4, 1.8, Math.PI / 2], [-9.2, 13.4, 2.4, 1.8, Math.PI / 2], [-9.2, 17.2, 2.2, 1.8, Math.PI / 2],
@@ -942,25 +962,33 @@ buildRoads({north: false});
  [10.6, -3.0, 2.6, 1.9, 0], [14.2, -3.0, 2.4, 1.9, 0], [-11.4, -2.6, 2.2, 1.8, 0]].forEach(([x, z, w, d, ry]) => hanok(x, z, w, d, ry));
 { const s = sign('행궁동 벽화골목', 2.6, 0.46, {bg: '#2a1a12', fg: '#ffd9a0', font: 700, glowK: 1.6, border: '#c79a3a'}); s.position.set(-4.4, 2.2, 10.0); G.add(s); box(0.1, 2.2, 0.1, woodD, -5.7, 1.1, 10.0); box(0.1, 2.2, 0.1, woodD, -3.1, 1.1, 10.0); }
 // 더 세운 랜드마크: 팔달문 · 수원화성박물관 · 팔달문시장 · 한옥 마을
-pavilion(14, 36, 5.2, 3.2, 0.6, {board: '팔달문'}); foot(10.4, 17.6, 33.4, 38.6);
-bldg(26, -10, 7, 4.5, 2, {mat: shopMats[3], roof: std(0x5a68a6, {roughness: 0.6}), label: '수원화성박물관', lc: '#ffe3a6', lit: 0.6});
-[0, 1, 2, 3, 4, 5].forEach(i => { const x = 22 + i * 3.1, z = 30; if (freeAt(x, z, 2.8, 2.4)) bldg(x, z, 2.8, 2.4, 1, {mat: shopMats[(i + 2) % 5], lit: 0.8, label: i === 0 ? '팔달문시장' : null, lc: '#ffb45a'}); });
+// 팔달문: 실제처럼 찻길 가운데(로터리) 섬 위에 선 성문
+{
+  const x = 20, z = 46, asphalt = std(0x323d6b, {roughness: 0.93});
+  flat(18, 3.4, asphalt, 11, z, 0.03); flat(36, 3.4, asphalt, 47, z, 0.03);   // 동서로 지나는 길(수원천 위로)
+  const ring = new THREE.Mesh(new THREE.CircleGeometry(6.4, 40), asphalt); ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.032, z); G.add(ring);
+  const isle = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.3, 0.18, 36), std(0x34507e, {roughness: 1})); isle.position.set(x, 0.09, z); G.add(isle);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.08, 6, 48), std(0xe6ecff, {emissive: 0x8fa2e0, emissiveIntensity: 0.3})); rim.rotation.x = Math.PI / 2; rim.position.set(x, 0.18, z); G.add(rim);
+  box(6.2, 1.9, 2.8, stone, x, 1.0, z);
+  const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.86, 20, 1, false, 0, Math.PI), std(0x0c1230)); arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(x, 0.95, z); G.add(arch);
+  box(1.7, 0.95, 2.86, std(0x0c1230), x, 0.5, z);
+  pavilion(x, z, 5.0, 2.3, 1.9, {board: '八達門'});
+  foot(x - 7, x + 7, z - 7, z + 7); foot(1.5, 75, z - 2.2, z + 2.2);
+}
+bldg(41, -9, 7, 4.5, 2, {mat: shopMats[3], roof: std(0x5a68a6, {roughness: 0.6}), label: '수원화성박물관', lc: '#ffe3a6', lit: 0.6});   // 수원천 동쪽
+[0, 1, 2, 3, 4, 5].forEach(i => { const x = 40 + i * 3.1, z = 41; if (freeAt(x, z, 2.8, 2.4)) bldg(x, z, 2.8, 2.4, 1, {mat: shopMats[(i + 2) % 5], lit: 0.8, label: i === 0 ? '팔달문시장' : null, lc: '#ffb45a'}); });   // 팔달문 동쪽 수원천변
 // 행궁동 꾸미기: 청사초롱 길 · 동쪽 성곽과 연무대 · 벽화 담장 · 한옥 가게 간판
 {
   const M4 = (x, y, z, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
   const poles = [], reds = [], blues = [], caps = [];
   const lamp = (x, z) => { poles.push(M4(x, 0.85, z, 0.07, 1.7, 0.07)); blues.push(M4(x, 1.66, z, 0.3, 0.16, 0.3)); reds.push(M4(x, 1.46, z, 0.3, 0.26, 0.3)); caps.push(M4(x, 1.78, z, 0.36, 0.06, 0.36)); };
-  for (let x = -12; x <= 60; x += 3) if (Math.abs(x) > 7.5 && (x < -22 || x > -14)) { lamp(x, 1.75); lamp(x, 10.25); }   // 큰길 양쪽 인도
-  for (let z = 13; z <= 52; z += 3) { lamp(4.65, z); lamp(-4.65, z); }                                                  // 팔달문 가는 길
+  for (let x = -12; x <= 60; x += 3) if (Math.abs(x) > 7.5 && (x < 28 || x > 37)) { lamp(x, 1.75); lamp(x, 10.25); }   // 큰길 양쪽 인도
+  for (let z = 13; z <= 41; z += 3) { lamp(4.65, z); lamp(-4.65, z); }                                                  // 팔달문 가는 길
   for (let x = -6; x <= 6; x += 3) lamp(x, 1.2);                                                                       // 신풍루 앞
   const ug = new THREE.BoxGeometry(1, 1, 1);
   inst(ug, woodD, poles, true); inst(ug, glow(0xff4a3a, 2.6), reds); inst(ug, glow(0x3a6aff, 2.6), blues); inst(ug, std(0x1a1a2a), caps);
-  // 동쪽 성곽(여장)과 연무대
-  const wm = std(0xaab3d6, {roughness: 0.95, flatShading: true}), mer = [];
-  box(1.4, 1.7, 21, wm, 33, 0.85, -14.5);
-  for (let z = -24.6; z < -4; z += 0.7) mer.push(M4(33 - 0.55, 1.95, z, 0.4, 0.5, 0.4));
-  inst(ug, wm, mer, true); foot(31.6, 34.4, -25.5, -3.6);
-  pavilion(40, -16, 3.2, 2.6, 0.35, {two: false, doors: 1}); foot(37.6, 42.4, -18.2, -13.8);
+  // 연무대(동장대): 동쪽 성곽 안
+  box(5, 0.35, 3.8, stone, 58, 0.18, -50); pavilion(58, -50, 3.6, 2.6, 0.35, {two: false, doors: 3, board: '鍊武臺'}); foot(55, 61, -52.5, -47.5);
   // 벽화 담장: 알록달록한 그림 판
   const wx0 = -13, wz = 22.5, cols = [0xff8fb1, 0xffd166, 0x7ae7ff, 0x9d8cff, 0x7dffb0, 0xffb47a, 0xff6a6a, 0x6ab0ff];
   if (freeAt(wx0 + 4, wz, 9, 1)) {
@@ -981,7 +1009,10 @@ flushWins(); buildTrees();
 G = world.gangnam; blocks = []; wins = {lit0: [], lit1: [], dark: []};
 buildRoads({north: true, river: false});
 // 더 세운 랜드마크: CGV 강남
-if (freeAt(-9.5, -3.5, 4.6, 4.2)) bldg(-9.5, -3.5, 4.6, 4.2, 9, {mat: shopMats[2], label: 'CGV 강남', lc: '#ff5a64'});
+bldg(-8, -16, 4.6, 4.2, 9, {mat: shopMats[2], label: 'CGV 강남', lc: '#ff5a64'});   // 강남역 북쪽 강남대로 서편
+{ const kb = std(0x4a3a4e, {roughness: 0.6, metalness: 0.2}), h = 0.6 + 24 * 0.7;   // 교보타워: 짙은 벽돌색 두 동(신논현역 앞)
+  for (const dz of [-1.6, 1.6]) { box(3.4, h, 2.6, kb, -8.5, h / 2, -44 + dz); windows(-8.5, -44 + dz, 3.4, 2.6, 24, 0.7, 0.6, 'nse', 0.4); }
+  box(1.2, h * 0.92, 0.6, glass, -8.5, h * 0.46, -44); foot(-11, -6, -48, -40); }
 // 오피스 빌딩: 유리·흰 벽, 층마다 불 켜진 창
 const towerMats = [glass, std(0x9fb0e8, {roughness: 0.35, metalness: 0.3, emissive: 0x24387a, emissiveIntensity: 0.35}), wallW, std(0x3a4880, {roughness: 0.3, metalness: 0.45, emissive: 0x1a2a6a, emissiveIntensity: 0.4})];
 function tower(x, z, w, d, fl, k) {
@@ -994,7 +1025,7 @@ function tower(x, z, w, d, fl, k) {
 }
 const tryTower = (x, z, w, d, fl, k) => { if (!blocked(x, z, Math.max(w, d) / 2 + 0.2)) tower(x, z, w, d, fl, k); };
 // 삼성타운(서초동 쪽 남서): 유리 타워 세 동
-[[-7.5, 13, 4.2, 4.2, 26], [-13.5, 15, 4.0, 4.0, 23], [-9.5, 21, 4.4, 3.8, 20]].forEach(([x, z, w, d, fl], i) => tower(x, z, w, d, fl, 3));
+[[-7.5, 38, 4.2, 4.2, 26], [-13.5, 40, 4.0, 4.0, 23], [-9.5, 46, 4.4, 3.8, 20]].forEach(([x, z, w, d, fl], i) => tower(x, z, w, d, fl, 3));
 // 교보타워(신논현역 쪽, 강남대로 북쪽 끝): 붉은 벽돌 쌍둥이 타워
 {
   const brick = std(0x9a4a3a, {roughness: 0.9}), x = 7.5, z = -56;
@@ -1120,7 +1151,7 @@ const folk = [];
   const LINES = {
     seohyeon: [[[3.7, -28], [3.7, 1.1]], [[-3.7, 1.1], [-3.7, -28]], [[3.7, 10.9], [3.7, 26]], [[-3.7, 26], [-3.7, 10.9]], [[7.2, 2.8], [28, 2.8]], [[28, 9.2], [7.2, 9.2]], [[-12.5, 9.2], [-7.2, 9.2]], [[-14.4, -30], [-14.4, 24]], [[-60, 2.8], [-23, 2.8]]],
     gangnam: [[[3.7, -40], [3.7, 1.1]], [[-3.7, 1.1], [-3.7, -40]], [[3.7, 10.9], [3.7, 36]], [[-3.7, 36], [-3.7, 10.9]], [[7.2, 2.8], [40, 2.8]], [[40, 9.2], [7.2, 9.2]], [[-40, 2.8], [-7.2, 2.8]], [[-7.2, 9.2], [-40, 9.2]]],
-    haenggung: [[[3.7, 10.9], [3.7, 28]], [[-3.7, 28], [-3.7, 10.9]], [[7.2, 2.8], [28, 2.8]], [[28, 9.2], [7.2, 9.2]], [[-12.5, 9.2], [-7.2, 9.2]], [[-14.4, -10], [-14.4, 24]]]
+    haenggung: [[[3.7, 10.9], [3.7, 28]], [[-3.7, 28], [-3.7, 10.9]], [[7.2, 2.8], [28, 2.8]], [[28, 9.2], [7.2, 9.2]], [[-12.5, 9.2], [-7.2, 9.2]], [[35.6, -50], [35.6, 40]]]
   };
   let i = 0;
   for (const reg of ['seohyeon', 'gangnam', 'haenggung']) {
@@ -1167,12 +1198,12 @@ const spots = [
   {"reg": "gangnam", "name": "강남스퀘어 하트 앞", "p": [5.0, -1.8], "st": [{"t": "소개팅 상대가 사진이랑 너무 달라요. 저도요", "ago": "방금", "f": "m1"}, {"t": "여기서 기다리는 거 오늘이 마지막이에요", "ago": "어제", "f": "m3"}, {"t": "연봉 협상 망했어요. 웃으면서 나왔어요", "ago": "2일 전", "f": "m2"}]},
   {"reg": "gangnam", "name": "11번 출구 퇴근길", "p": [3.0, -9], "st": [{"t": "오늘도 야근. 그래도 내일은 금요일", "ago": "2시간 전", "f": "m1"}, {"t": "사표 가방에 넣고 다닌 지 일 년째", "ago": "어제", "f": "m3"}]},
   {"reg": "gangnam", "name": "테헤란로 회사 앞", "p": [22, 3.6], "st": [{"t": "면접 붙었어요. 아직 아무한테도 말 못 했어요", "ago": "1시간 전", "f": "m1"}, {"t": "옆자리 동료가 제 아이디어로 칭찬받았어요", "ago": "3일 전", "f": "m2"}]},
-  {"reg": "gangnam", "name": "삼성타운 앞", "p": [-3.0, 15], "st": [{"t": "부모님은 제가 여기 다니는 줄 아세요", "ago": "어제", "f": "m3"}]},
-  {"reg": "gangnam", "name": "교보타워 앞", "p": [3.0, -52], "st": [{"t": "서점에서 세 시간 있다가 아무것도 안 샀어요", "ago": "5일 전", "f": "m1"}]},
+  {"reg": "gangnam", "name": "삼성타운 앞", "p": [-3.6, 40], "st": [{"t": "부모님은 제가 여기 다니는 줄 아세요", "ago": "어제", "f": "m3"}]},
+  {"reg": "gangnam", "name": "교보타워 앞", "p": [-3.6, -44], "st": [{"t": "서점에서 세 시간 있다가 아무것도 안 샀어요", "ago": "5일 전", "f": "m1"}]},
   {"reg": "haenggung", "name": "신풍루 앞마당", "p": [-1.6, 1.4], "st": [{"t": "할머니랑 왔던 곳인데 이제 혼자 와요", "ago": "1시간 전", "f": "m3"}, {"t": "여기 야경 보여 주고 싶은 사람이 있어요", "ago": "어제", "f": "m1"}]},
-  {"reg": "haenggung", "name": "화홍문 물가", "p": [-14.4, -10.5], "st": [{"t": "물소리 들으러 매주 와요. 아무도 몰라요", "ago": "2일 전", "f": "m1"}, {"t": "여기서 헤어졌는데 여기가 제일 좋아요", "ago": "1주 전", "f": "m3"}]},
+  {"reg": "haenggung", "name": "화홍문 물가", "p": [35.6, -52], "st": [{"t": "물소리 들으러 매주 와요. 아무도 몰라요", "ago": "2일 전", "f": "m1"}, {"t": "여기서 헤어졌는데 여기가 제일 좋아요", "ago": "1주 전", "f": "m3"}]},
   {"reg": "haenggung", "name": "행궁동 벽화골목", "p": [-3.0, 13.5], "st": [{"t": "사진 찍어 주던 친구랑 연락이 끊겼어요", "ago": "3시간 전", "f": "m2"}, {"t": "카페 차리는 게 꿈이에요. 아직 회사 다녀요", "ago": "어제", "f": "m1"}]},
-  {"reg": "haenggung", "name": "장안문 성곽길", "p": [5.5, -22.4], "st": [{"t": "성곽 한 바퀴 돌면서 생각 정리했어요. 결론은 못 냈어요", "ago": "4일 전", "f": "m1"}]}
+  {"reg": "haenggung", "name": "장안문 성곽길", "p": [5.5, -57.4], "st": [{"t": "성곽 한 바퀴 돌면서 생각 정리했어요. 결론은 못 냈어요", "ago": "4일 전", "f": "m1"}]}
 ];
 spots.forEach(s => { s.n = s.st.length; });
 const orbMat = glow(0xffb45a, 5);
@@ -1210,29 +1241,30 @@ spots.forEach(makeSpot);
 const LMK = [
   {reg: 'seohyeon', name: 'AK플라자 · 서현역', p: [10, -9], y: 8.4},
   {reg: 'seohyeon', name: '서현 로데오거리', p: [-5.8, 16], y: 3.4},
-  {reg: 'seohyeon', name: '시범단지', p: [-8.5, -21], y: 6.6},
+  {reg: 'seohyeon', name: '시범단지', p: [24, 23], y: 7},
   {reg: 'seohyeon', name: '분당중앙공원', p: [-42, 30], y: 3},
   {reg: 'seohyeon', name: '분당구청', p: [-36, -4], y: 5.2},
   {reg: 'seohyeon', name: '탄천', p: [-18, -24], y: 1.2},
   {reg: 'seohyeon', name: '서현초등학교', p: [12, 26], y: 3.6},
-  {reg: 'seohyeon', name: '분당제생병원', p: [30, -10], y: 6.6},
-  {reg: 'seohyeon', name: '분당도서관', p: [-31, 12.6], y: 3.6},
+  {reg: 'seohyeon', name: '분당제생병원', p: [-30, -36], y: 6.6},
   {reg: 'seohyeon', name: '서현 먹자골목', p: [24, 16], y: 3.4},
-  {reg: 'gangnam', name: 'CGV 강남', p: [-9.5, -3.5], y: 8},
-  {reg: 'haenggung', name: '팔달문', p: [14, 36], y: 4.6},
-  {reg: 'haenggung', name: '수원화성박물관', p: [26, -10], y: 3},
-  {reg: 'haenggung', name: '팔달문시장', p: [29.8, 30], y: 2},
-  {reg: 'haenggung', name: '연무대', p: [40, -16], y: 3},
-  {reg: 'haenggung', name: '화성 성곽길', p: [33, -10], y: 2.6},
+  {reg: 'gangnam', name: 'CGV 강남', p: [-8, -16], y: 8},
+  {reg: 'haenggung', name: '팔달문', p: [20, 46], y: 6},
+  {reg: 'haenggung', name: '수원화성박물관', p: [41, -9], y: 3},
+  {reg: 'haenggung', name: '팔달문시장', p: [47.8, 41], y: 2},
+  {reg: 'haenggung', name: '연무대', p: [58, -50], y: 3.4},
+  {reg: 'haenggung', name: '화성 성곽길', p: [66, -40], y: 2.6},
   {reg: 'gangnam', name: '강남역 사거리', p: [0, 6], y: 0.6},
   {reg: 'gangnam', name: '강남스퀘어', p: [7.2, -3.2], y: 4.2},
-  {reg: 'gangnam', name: '삼성타운', p: [-10, 16], y: 19.5},
-  {reg: 'gangnam', name: '교보타워', p: [7.5, -56], y: 16.6},
+  {reg: 'gangnam', name: '삼성타운', p: [-10, 41], y: 19.5},
+  {reg: 'gangnam', name: '교보타워 · 신논현역', p: [-8.5, -44], y: 18},
   {reg: 'gangnam', name: '테헤란로', p: [30, 6], y: 0.6},
   {reg: 'gangnam', name: '강남대로', p: [0, -30], y: 0.6},
   {reg: 'haenggung', name: '화성행궁', p: [0, -9], y: 4},
-  {reg: 'haenggung', name: '장안문', p: [0, -25], y: 6.2},
-  {reg: 'haenggung', name: '화홍문 · 방화수류정', p: [-18, -14], y: 3.4},
+  {reg: 'haenggung', name: '장안문', p: [0, -60], y: 6.2},
+  {reg: 'haenggung', name: '화홍문', p: [32, -60], y: 3.4},
+  {reg: 'haenggung', name: '방화수류정 · 용연', p: [40, -66], y: 3.6},
+  {reg: 'haenggung', name: '수원천', p: [32, -20], y: 0.6},
   {reg: 'haenggung', name: '행궁동 벽화골목', p: [-7, 15], y: 2.6}
 ];
 LMK.forEach(l => { l.anchor = new THREE.Vector3(l.p[0] + OFF[l.reg], l.y, l.p[1]); const e = document.createElement('div'); e.className = 'lmk'; e.textContent = l.name; e.setAttribute('aria-hidden', 'true'); pinWrap.appendChild(e); l.el = e; });
