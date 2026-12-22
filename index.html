@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#050b22">
+<meta name="theme-color" content="#2c3036">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>말못숭</title>
-<link rel="modulepreload" href="app.c8eb0352ef.js">
+<link rel="preload" as="image" href="first.webp">
+<link rel="modulepreload" href="app.d09b23d5dd.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -428,6 +429,29 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 /* 이름표·핀도 같은 도트 글꼴 */
 .pin,.lmk{font-family:'IBM Plex Sans KR','Noto Sans KR',sans-serif!important;letter-spacing:0}   /* 글꼴 하나로 통일 */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ===== 2026-12-23 도시와 풀숲 그림체 ===== */
+:root{--sl:44,48,54}
+html,body{background-color:#a88f7c}
+#stage{background:#b9a08c}
+#poster{background:#b9a08c url(first.webp) center/cover no-repeat!important}
+#poster i{display:none}
+#veil{display:none!important}
+.fade{display:none!important}
+#dimT{height:calc(env(safe-area-inset-top) + 150px)!important;background:linear-gradient(180deg,rgba(var(--sl),.82) 0%,rgba(var(--sl),.6) calc(env(safe-area-inset-top) + 56px),rgba(var(--sl),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dimB{height:calc(env(safe-area-inset-bottom) + 190px)!important;background:linear-gradient(0deg,rgba(var(--sl),.72) 0%,rgba(var(--sl),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#head h1,#head p{color:#fff6ec!important;text-shadow:0 1px 8px rgba(38,34,40,.55)!important}
+.lmk{background:rgba(var(--sl),.8);border-color:rgba(255,240,224,.6);color:#fff3e6}
+.lmk::after{background:rgba(255,240,224,.8)}
+.pin,.pin.me,.pin.on{background:rgba(var(--sl),.86)!important;backdrop-filter:none!important}
+body.map #ctrl .joy,body.map #ctrl .acts button,.acts button,.rbs .round,#bBack{background-color:rgba(var(--sl),.72)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nick{background:rgba(var(--sl),.72)!important}
+.nick input::placeholder{color:rgba(255,240,224,.62)!important}
+.nick span{color:#fff0e0!important}
+section.sheet{background:rgba(var(--sl),.95)!important;border-color:rgba(255,240,224,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#tst{background:rgba(var(--sl),.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.onb .acts button,body.map #ctrl .acts button{background-color:rgba(var(--sl),.78)!important}
+section.sheet .ago,section.sheet .tm,section.sheet .recT small{color:#f0e2d2!important}
+.rcSub .ghost,.row2 .ghost,.chips button:not([aria-pressed="true"]){background-color:rgba(255,240,224,.08)!important}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <div id="poster" aria-hidden="true"><i></i></div>
@@ -481,6 +505,6 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 <div id="pins"></div>
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
-<script type="module" src="app.c8eb0352ef.js"></script>
+<script type="module" src="app.d09b23d5dd.js"></script>
 </body>
 </html>
