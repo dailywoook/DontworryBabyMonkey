@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070f2a"><meta name="robots" content="noindex,nofollow"><title>말못숭 목소리 시험</title>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#070f2a;color:#e9eeff;font:300 16px/1.5 'IBM Plex Sans KR',system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+main{max-width:480px;margin:0 auto}h1{font-weight:300;font-size:24px;margin:0 0 6px}h1::before{content:'> ';color:#ffb45a}
+p{margin:0 0 16px;color:#a9b8e2;font-size:14px}button{font:inherit;color:inherit;background:none;border:1px solid rgba(169,184,226,.35);border-radius:0;cursor:pointer}button:disabled{opacity:.4}
+#rec{width:100%;height:60px;border-color:#ffb45a;color:#ffb45a;font-size:18px;position:sticky;top:12px;background:#0b1433;z-index:1}#rec.on{background:#df4538;color:#fff;border-color:#df4538}
+#msg{min-height:22px;margin:12px 0}#msg.err{color:#ff8a80}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid rgba(169,184,226,.22)}
+li button{width:100%;min-height:68px;border:0;display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:8px;text-align:left;padding:10px 4px}
+li b{font-weight:400;font-size:20px;color:#ffb45a}li small{display:block;color:#a9b8e2;font-size:13px}li i{font-style:normal;color:#a9b8e2;font-size:14px}li.on button{background:rgba(255,180,90,.12)}li.on i{color:#ffb45a}
+</style></head><body><main>
+<h1>목소리 시험</h1><p>한 번만 녹음하고 버전을 눌러 비교해 보세요. 녹음은 이 폰 안에서만 쓰이고 어디에도 보내지 않아요.</p>
+<button id="rec">녹음하기</button><p id="msg" role="status" aria-live="polite">10초까지 녹음할 수 있어요</p><ul id="list"></ul>
+</main><script>
+// ---------- 귀여운 원숭이 목소리: 말한 사람의 높이를 재서 아이 같은 높이로 맞춤 / 옹알이는 소리를 새로 만듦 ----------
+const VSR = 22050;
+// 목소리 높이(Hz)와 세기를 20ms마다 잼
+function voiceTrack(x) {
+  const D = 4, sr = VSR / D, n = Math.floor(x.length / D), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) y[i] = (x[i * D] + x[i * D + 1] + x[i * D + 2] + x[i * D + 3]) / 4;
+  const W = Math.round(sr * 0.04), H = Math.round(sr * 0.02), lo = Math.floor(sr / 420), hi = Math.ceil(sr / 75), f0 = [], amp = [];
+  for (let s = 0; s + W + hi < n; s += H) {
+    let e = 0; for (let i = 0; i < W; i++) e += y[s + i] * y[s + i];
+    const rms = Math.sqrt(e / W); amp.push(rms); let best = 0, bl = 0; const r = new Float32Array(hi + 2);
+    if (rms > 0.004) for (let L = lo; L <= hi; L++) { let c = 0, e2 = 0; for (let i = 0; i < W; i++) { c += y[s + i] * y[s + i + L]; e2 += y[s + i + L] * y[s + i + L]; } r[L] = c / Math.sqrt(e * e2 + 1e-9); if (r[L] > best) best = r[L]; }
+    if (best > 0.55) for (let L = lo + 1; L < hi; L++) if (r[L] > best * 0.9 && r[L] >= r[L - 1] && r[L] >= r[L + 1]) { bl = L; break; }
+    f0.push(bl ? sr / bl : 0);
+  }
+  return {f0, amp, hop: H * D / VSR};
+}
+const median = a => { const b = a.slice().sort((p, q) => p - q); return b.length ? b[b.length >> 1] : 0; };
+// 높이는 그대로 두고 길이만 늘림(WSOLA)
+function stretch(x, S) {
+  const N = 1024, H = N / 2, SK = 256, m = Math.floor(x.length * S), out = new Float32Array(m + N), win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  let prev = 0;
+  for (let k = 0, o = 0; o < m; k++, o += H) {
+    const want = Math.round(o / S); let p = Math.min(want, Math.max(0, x.length - N));
+    if (k) { const ref = prev + H; let bc = -1e9, bp = p;
+      for (let d = -SK; d <= SK; d += 4) { const q = want + d; if (q < 0 || q + N > x.length || ref + H > x.length) continue; let c = 0, e = 1e-6; for (let i = 0; i < H; i += 4) { c += x[ref + i] * x[q + i]; e += x[q + i] * x[q + i]; } c /= Math.sqrt(e); if (c > bc) { bc = c; bp = q; } }
+      p = bp; }
+    for (let i = 0; i < N && p + i < x.length; i++) out[o + i] += x[p + i] * win[i];
+    prev = p;
+  }
+  return out.subarray(0, m);
+}
+function lowpass(x, fc) {   // 2차 저역 통과를 두 번: 높일 때 생기는 쇳소리를 막음
+  const w = 2 * Math.PI * Math.min(fc, VSR * 0.45) / VSR, a = Math.sin(w) / 1.414, c = Math.cos(w), a0 = 1 + a, b0 = (1 - c) / 2 / a0, b1 = (1 - c) / a0, a1 = -2 * c / a0, a2 = (1 - a) / a0;
+  for (let pass = 0; pass < 2; pass++) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; x[i] = v; } }
+  return x;
+}
+function level(x, peak = 0.8) { let m = 1e-6; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); const g = Math.min(40, 1 / m), T = Math.tanh(1.6); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * g * 1.6) / T * peak; return x; }
+// 말이 들리는 귀여운 목소리. target: 맞출 높이(Hz), wob: 통통 튀는 떨림
+function cuteVoice(x, {target, speed, wob, max}) {
+  const tr = voiceTrack(x), med = median(tr.f0.filter(f => f > 0)) || 170;
+  const jit = 0.95 + Math.random() * 0.1, ratio = Math.max(1.45, Math.min(max, target / med)) * jit;   // 녹음마다 조금씩 달라서 그대로 되돌리기 어렵게
+  const y = lowpass(stretch(x, ratio / speed), 9500 / ratio), n = Math.floor(y.length / ratio), out = new Float32Array(n);
+  const p1 = Math.random() * 6, p2 = Math.random() * 6; let p = 0, k = 0;
+  for (; k < n && p < y.length - 1; k++) { const t = k / VSR, i = p | 0, f = p - i; out[k] = y[i] * (1 - f) + y[i + 1] * f;
+    p += ratio * (1 + wob * Math.sin(2 * Math.PI * 5.5 * t + p1) + 0.025 * Math.sin(2 * Math.PI * 0.9 * t + p2)); }
+  return level(out.slice(0, k));
+}
+// 옹알이: 음절 하나를 소리로 만듦(배음 더하기 + 입 모양 변화)
+const MOUTH = {a: [1150, 1750], o: [620, 1100], u: [470, 980], i: [420, 2900], e: [720, 2350]};
+function syllable(out, t0, dur, f0, amp, v1, v2, end, nasal) {
+  const s = Math.max(0, Math.floor(t0 * VSR)), n = Math.floor(dur * VSR), A = MOUTH[v1], B = MOUTH[v2], K = Math.min(14, Math.floor(6000 / f0)), g = new Float32Array(K + 1); let ph = 0;
+  for (let i = 0; i < n && s + i < out.length; i++) {
+    const u = i / n, t = i / VSR;
+    if (i % 64 === 0) { const m = Math.min(1, Math.max(0, (u - 0.2) / 0.45)), F1 = A[0] + (B[0] - A[0]) * m, F2 = A[1] + (B[1] - A[1]) * m, ns = nasal ? Math.max(0, 1 - t / 0.05) : 0, cl = Math.max(0, (u - 0.75) / 0.25);
+      for (let k = 1; k <= K; k++) { const f = k * f0, r = 1 / (1 + ((f - F1) / 260) ** 2) + 0.5 / (1 + ((f - F2) / 380) ** 2) + 0.05; g[k] = r / Math.pow(k, 0.7) * (1 - (k > 1 ? 0.85 : 0.3) * Math.max(ns, cl * 0.8)); } }
+    const f = f0 * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, u * 1.3)) + (end - 1) * u * u) * (1 + 0.012 * Math.sin(2 * Math.PI * 6 * t)); ph += 2 * Math.PI * f / VSR; if (ph > 6.283185307) ph -= 6.283185307;
+    let v = 0; for (let k = 1; k <= K; k++) v += g[k] * Math.sin(k * ph);
+    out[s + i] += v * amp * Math.min(1, t / 0.022) * Math.min(1, (dur - t) / 0.07);
+  }
+}
+const ONG = [['o', 'a', 0], ['a', 'a', 0], ['o', 'o', 1], ['u', 'a', 1], ['i', 'a', 1], ['a', 'o', 0], ['e', 'o', 1]];
+// 녹음의 리듬·세기·억양만 따라 하고 원래 소리는 한 조각도 쓰지 않음
+function babbleFrom(x, base) {
+  const {f0, amp, hop} = voiceTrack(x), out = new Float32Array(x.length), top = amp.slice().sort((a, b) => b - a)[Math.floor(amp.length * 0.05)] || 0.01, med = median(f0.filter(f => f > 0)) || 170, th = top * 0.16;
+  const sm = amp.map((_, i) => (amp[i - 1] ?? amp[i]) * 0.25 + amp[i] * 0.5 + (amp[i + 1] ?? amp[i]) * 0.25), on = []; let i = 0;
+  while (i < sm.length) {
+    if (sm[i] < th) { i++; continue; }
+    let j = i + 1, pk = sm[i], low = 1e9;   // 소리 덩어리를 골짜기에서 끊어 음절로 나눔(0.1~0.26초)
+    while (j < sm.length && sm[j] >= th && (j - i) * hop < 0.26) { pk = Math.max(pk, sm[j]); if ((j - i) * hop >= 0.1 && sm[j] < pk * 0.7 && sm[j] <= (sm[j + 1] ?? 0)) break; j++; }
+    if ((j - i) * hop >= 0.04) { const fs = f0.slice(i, j).filter(f => f > 0); on.push({t: i * hop, d: Math.max(0.12, (j - i) * hop), a: Math.min(1, pk / top), r: fs.length ? median(fs) / med : 1}); }
+    i = Math.max(j, i + 1);
+  }
+  on.forEach((s, k) => { const last = k === on.length - 1 || on[k + 1].t - s.t - s.d > 0.18, o = ONG[Math.floor(Math.random() * ONG.length)];
+    syllable(out, s.t, last ? s.d * 1.25 : s.d, base * Math.max(0.78, Math.min(1.35, s.r)) * (0.97 + Math.random() * 0.06), 0.45 + 0.55 * s.a, o[0], o[1], last ? 1.18 : 1, o[2]); });
+  return level(out, 0.6);
+}
+// 글로 된 예시 이야기: 글자 수에 맞춰 옹알이
+function babbleText(text, sec, base) {
+  const out = new Float32Array(Math.floor(sec * VSR)), words = text.split(/\s+/).filter(Boolean), tot = words.reduce((a, w) => a + [...w].length + 0.9, 0), st = (sec - 0.25) / Math.max(1, tot); let t = 0.05;
+  words.forEach((w, wi) => { const cs = [...w]; cs.forEach((c, i) => { const h = c.charCodeAt(0), o = ONG[h % ONG.length], last = i === cs.length - 1; syllable(out, t, Math.min(0.3, st * (last ? 1.15 : 0.95)), base * (0.9 + (h % 7) * 0.045) * (1 - 0.06 * wi / words.length), 0.8, o[0], o[1], last ? 1.15 : 1, o[2]); t += st; }); t += st * 0.9; });
+  return level(out, 0.6);
+}
+// ---------- 익명 목소리 엔진 ----------
+// 1) 입 크기(포먼트)와 목소리 높이를 따로 바꿈 2) 누가 말하든 같은 높이로 맞춤 3) 녹음마다 조금씩 다르게 해 되돌리기 어렵게
+const jit = r => 1 + (Math.random() * 2 - 1) * r;
+function resamp(x, r) { const n = Math.floor(x.length / r), o = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * r, k = Math.floor(p), f = p - k; o[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; } return o; }
+function clean(x, fc = 90) { let a = Math.exp(-2 * Math.PI * fc / VSR), px = 0, py = 0; const o = new Float32Array(x.length); for (let i = 0; i < x.length; i++) { py = a * (py + x[i] - px); px = x[i]; o[i] = py; } return o; }
+function track(x) { const {f0, amp, hop} = voiceTrack(x), g = f0.slice(); for (let i = 1; i < g.length - 1; i++) if (!g[i] && g[i - 1] && g[i + 1]) g[i] = (g[i - 1] + g[i + 1]) / 2; const med = median(g.filter(f => f > 0)) || 160; return {f0: g.map(f => f && f > med * 0.55 && f < med * 1.9 ? f : 0), amp, hop, med}; }
+const SCALE = [0, 2, 4, 7, 9];
+const snap = (f, key) => { const m = 69 + 12 * Math.log2(f / 440); let b = 0, bd = 99; for (let o = 2; o < 8; o++) for (const s of SCALE) { const n = key + s + 12 * o, d = Math.abs(n - m); if (d < bd) { bd = d; b = n; } } return 440 * Math.pow(2, (b - 69) / 12); };
+// 목표 높이 곡선: tune 0=말하듯, 1=음계에 딱
+function curve(T, {pitch, wide = 1.2, tune = 0, song = null, bounce = 0}) {
+  const key = Math.floor(Math.random() * 5), J = jit(0.05), out = []; let hold = 0, last = 0, note = 0, was = false, len = 0;
+  for (let i = 0; i < T.f0.length; i++) {
+    const f = T.f0[i]; let t = pitch * J * Math.pow(f ? f / T.med : 1, wide); t = Math.max(pitch * 0.68, Math.min(pitch * 1.5, t));
+    if (song) { if (f && !was) { note++; len = 0; } len += T.hop; if (f && len > 0.2) { note++; len = 0; } t = pitch * J * Math.pow(2, song[note % song.length] / 12); }
+    else if (tune) { hold -= T.hop; const s = snap(t, key); if (s !== last && hold <= 0) { last = s; hold = 0.09; } t = Math.pow(t, 1 - tune) * Math.pow(last || s, tune); }
+    if (bounce) t *= 1 + bounce * Math.sin(2 * Math.PI * 5.5 * i * T.hop);
+    was = !!f; out.push(t);
+  }
+  return out;
+}
+// 성문 주기마다 잘라 새 간격으로 다시 놓음(발음은 남고 높이만 바뀜)
+function psola(x, T, P, speed) {
+  const marks = [], N = x.length, H = T.hop * VSR; let p = 0;
+  while (p < N) { const f = T.f0[Math.min(T.f0.length - 1, Math.floor(p / H))] || 0, L = f ? VSR / f : VSR * 0.006;
+    if (f) { let b = Math.floor(p), bv = -9; for (let q = Math.floor(p - L * 0.25); q < p + L * 0.25; q++) if (q >= 0 && q < N && x[q] > bv) { bv = x[q]; b = q; } p = b; }
+    marks.push([p, L, f]); p += L; }
+  const out = new Float32Array(Math.floor(N / speed) + 800); let t = 0, m = 0;
+  while (t * speed < N) { const at = t * speed; while (m < marks.length - 1 && Math.abs(marks[m + 1][0] - at) <= Math.abs(marks[m][0] - at)) m++;
+    const [c, L, f] = marks[m], per = f ? VSR / P[Math.min(P.length - 1, Math.floor(at / H))] : L, w = Math.floor(f ? Math.min(L, per * 1.6) : L), g = f ? Math.min(1.5, Math.sqrt(per / L) * 1.1) : 1;
+    for (let k = -w; k <= w; k++) { const s = Math.floor(c) + k, o = Math.floor(t) + k; if (s >= 0 && s < N && o >= 0 && o < out.length) out[o] += x[s] * g * (0.5 + 0.5 * Math.cos(Math.PI * k / w)); }
+    t += per; }
+  return out;
+}
+// 소리의 재료까지 새것으로 바꿈: 입 모양의 움직임만 남기고 성대 소리는 새로 만듦(가장 강한 익명성)
+function vocode(x, T, P, {form = 1.15, voices = [1], bands = 26, soft = 0.7}) {
+  const N = x.length, out = new Float32Array(N), src = new Float32Array(N), H = T.hop * VSR, ph = voices.map(() => 0);
+  for (let i = 0; i < N; i++) { const k = Math.min(P.length - 1, i / H), a = Math.floor(k), f0 = P[a] + ((P[a + 1] ?? P[a]) - P[a]) * (k - a); let v = 0;
+    voices.forEach((r, j) => { ph[j] += f0 * r / VSR; if (ph[j] >= 1) ph[j] -= 1; const d = f0 * r / VSR; let s = 1 - 2 * ph[j]; const q = ph[j]; if (q < d) { const u = q / d; s += u + u - u * u - 1; } else if (q > 1 - d) { const u = (q - 1) / d; s += u * u + u + u + 1; } v += s * (j ? 0.6 : 1); });
+    const vo = T.f0[a] ? 1 : 0; src[i] = v * vo * 0.5 + (Math.random() * 2 - 1) * (vo ? 0.05 : 0.5); }
+  const lo = 130, hi = 7600, bp = (f, q) => { const w = 2 * Math.PI * f / VSR, al = Math.sin(w) / (2 * q), a0 = 1 + al; return [al / a0, -2 * Math.cos(w) / a0, (1 - al) / a0]; };
+  const e1 = Math.exp(-1 / (VSR * 0.004)), e2 = Math.exp(-1 / (VSR * 0.016));
+  for (let b = 0; b < bands; b++) { const f = lo * Math.pow(hi / lo, b / (bands - 1)), g = Math.min(VSR * 0.46, f * form), Q = 1 / (Math.pow(hi / lo, 1 / (bands - 1)) - 1) * 0.95, A = bp(f, Q), C = bp(g, Q), tilt = Math.pow(f / 700, 0.32 * soft);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, v1 = 0, v2 = 0, r1 = 0, r2 = 0, s1 = 0, s2 = 0, w1 = 0, w2 = 0, z1 = 0, z2 = 0, env = 0;
+    for (let i = 0; i < N; i++) { const y = A[0] * (x[i] - x2) - A[1] * y1 - A[2] * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; const yy = A[0] * (y - u2) - A[1] * v1 - A[2] * v2; u2 = u1; u1 = y; v2 = v1; v1 = yy;
+      const l = Math.abs(yy); env = l > env ? l + (env - l) * e1 : l + (env - l) * e2;
+      const c = C[0] * (src[i] - r2) - C[1] * s1 - C[2] * s2; r2 = r1; r1 = src[i]; s2 = s1; s1 = c; const cc = C[0] * (c - w2) - C[1] * z1 - C[2] * z2; w2 = w1; w1 = c; z2 = z1; z1 = cc;
+      out[i] += cc * env * tilt; } }
+  return out;
+}
+function finish(y, {bright = 0.5, lo = 120, hi = 0, echo = 0} = {}) {
+  let o = clean(y, lo); if (hi) o = lowpass(o, hi);
+  if (bright) { let p = 0; const q = new Float32Array(o.length); for (let i = 0; i < o.length; i++) { q[i] = o[i] + bright * (o[i] - p); p = o[i]; } o = q; }
+  if (echo) { const d = Math.floor(VSR * 0.11); for (let i = d; i < o.length; i++) o[i] += o[i - d] * echo; }
+  return level(o, 0.8);
+}
+// 입 크기 기준 맞추기: 낮은 목소리일수록 더 줄여서 남녀가 비슷한 크기로 모이게
+const mouth = (med, to) => Math.max(0.92, Math.min(1.5, to * Math.pow(210 / med, 0.32))) * jit(0.03);
+function natural(x, o) { x = clean(x); const T0 = track(x), r = mouth(T0.med, o.form), y = resamp(x, r), T = track(y); return finish(psola(y, T, curve(T, o), (o.speed || 1) / r), o); }
+function synth(x, o) { x = clean(x); const T = track(x); return finish(vocode(x, T, curve(T, o), {...o, form: mouth(T.med, o.form)}), o); }
+const TUNE = [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 5, 4, 2, 0];
+const VERS = [
+  ['A', '또렷한 원숭이', '말이 가장 잘 들림', x => natural(x, {pitch: 225, form: 1.12, wide: 1.1})],
+  ['B', '통통 원숭이', '살짝 높고 들뜬 느낌', x => natural(x, {pitch: 265, form: 1.2, wide: 1.6, bounce: 0.02, speed: 1.06})],
+  ['C', '졸린 원숭이', '낮고 느긋함', x => natural(x, {pitch: 165, form: 1.08, wide: 0.8, speed: 0.94})],
+  ['D', '오토튠 원숭이', '말끝마다 음이 딱딱 붙음', x => natural(x, {pitch: 235, form: 1.14, wide: 1.6, tune: 1, echo: 0.12})],
+  ['E', '장난감 원숭이', '인형 속 스피커 같은 소리', x => natural(x, {pitch: 245, form: 1.22, wide: 1.2, lo: 420, hi: 3400, bright: 0.8})],
+  ['F', '새 목소리 원숭이', '성대 소리를 통째로 새로 만듦', x => synth(x, {pitch: 220, form: 1.12, wide: 1.2, tune: 0.4})],
+  ['G', '노래하는 원숭이', '무슨 말을 해도 노래가 됨', x => synth(x, {pitch: 220, form: 1.12, song: TUNE, echo: 0.15})],
+  ['H', '원숭이 두 마리', '둘이 같이 말함', x => synth(x, {pitch: 200, form: 1.1, wide: 1.1, tune: 1, voices: [1, 1.26, 1.004]})],
+  ['I', '옹알이 원숭이', '말은 안 들리고 느낌만', x => babbleFrom(x, 300)]];
+function pcmWav(d) {
+  const buf = {sampleRate: VSR}, n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return new Blob([ab], {type: 'audio/wav'});
+}
+
+const $ = i => document.getElementById(i), R = $('rec'), P = new Audio(); let raw = null, urls = {}, mr = null, st = null, tm = 0, live = null, busy = false;
+const mode = m => { try { if (navigator.audioSession) navigator.audioSession.type = m; } catch (e) {} }, say = (t, e) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!e); };
+VERS.forEach(([k, n, d]) => { const li = document.createElement('li'), b = document.createElement('button'); b.disabled = true; b.innerHTML = '<b></b><span><span></span><small></small></span><i>듣기</i>'; b.children[0].textContent = k; b.children[1].children[0].textContent = n; b.children[1].children[1].textContent = d; b.onclick = () => play(k, li); li.dataset.k = k; li.append(b); $('list').append(li); });
+function off() { document.querySelectorAll('li.on').forEach(l => { l.classList.remove('on'); l.querySelector('i').textContent = '듣기'; }); live = null; }
+function play(k, li) {
+  if (live === k) { P.pause(); return off(); } off(); if (!urls[k]) return;
+  live = k; li.classList.add('on'); li.querySelector('i').textContent = '멈추기'; mode('playback'); P.src = urls[k]; P.onended = off; P.play().catch(e => { if (e.name !== 'AbortError') { off(); say('재생하지 못했어요. 한 번 더 눌러 주세요', true); } });
+}
+async function make(blob) {
+  busy = true; R.disabled = true; say('목소리를 바꾸는 중');
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), s = await c.decodeAudioData(await blob.arrayBuffer()); c.close();
+    const o = new OfflineAudioContext(1, Math.ceil(s.duration * VSR), VSR), n = o.createBufferSource(); n.buffer = s; n.connect(o.destination); n.start(); raw = (await o.startRendering()).getChannelData(0);
+    let pk = 0; for (const v of raw) pk = Math.max(pk, Math.abs(v)); if (pk < 0.01) throw new Error('silent');
+    Object.values(urls).forEach(URL.revokeObjectURL); urls = {};
+    for (const [k, , , f] of VERS) { await new Promise(r => setTimeout(r, 0)); urls[k] = URL.createObjectURL(pcmWav(f(raw))); document.querySelector(`[data-k=${k}] button`).disabled = false; }
+    say('다 됐어요. 하나씩 눌러 들어 보세요');
+  } catch (e) { say(e.message === 'silent' ? '목소리가 안 들려요. 조금 더 크게 말해 주세요' : '바꾸지 못했어요. 다시 녹음해 주세요', true); }
+  busy = false; R.disabled = false; R.textContent = '다시 녹음하기';
+}
+function stopRec() { clearInterval(tm); if (mr && mr.state !== 'inactive') mr.stop(); }
+R.onclick = async () => {
+  if (busy) return; if (mr && mr.state === 'recording') return stopRec();
+  P.pause(); off(); mode('auto');
+  if (!navigator.mediaDevices || !window.MediaRecorder) return say('이 브라우저에서는 녹음할 수 없어요. 사파리나 크롬으로 열어 주세요', true);
+  R.disabled = true; try { st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); } catch (e) { R.disabled = false; return say('마이크를 허용해 주세요', true); }
+  R.disabled = false; const ch = []; mr = new MediaRecorder(st); mr.ondataavailable = e => ch.push(e.data); mr.onstop = () => { st.getTracks().forEach(t => t.stop()); R.classList.remove('on'); make(new Blob(ch, {type: mr.mimeType})); };
+  mr.start(); R.classList.add('on'); let n = 0; R.textContent = '멈추기 0초'; say('아무 말이나 해 보세요'); tm = setInterval(() => { R.textContent = `멈추기 ${++n}초`; if (n >= 10) stopRec(); }, 1000);
+};
+</script></body></html>

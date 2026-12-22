@@ -10,7 +10,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.endsWith('/admin.html')) return;   // 관리자 화면은 저장하지 않음(앱 저장본을 덮지 않게)
+  if (/\/(admin|lab)\.html$/.test(url.pathname)) return;   // 관리자·목소리 시험 화면은 저장하지 않음(앱 저장본을 덮지 않게)
   // 앱 화면: 새 버전을 먼저 시도하고, 안 되면 저장본
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const c2 = r.clone(); caches.open(V).then(c => c.put('./index.html', c2)); return r; }).catch(() => caches.match('./index.html')));
