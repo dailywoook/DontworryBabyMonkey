@@ -421,7 +421,8 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 #shRec .chips button{min-height:44px!important}
 #shRec .rcSub:not(:has(button:not([hidden]))){display:none}
 #shRec>*{flex:none}
-#shRec #rcPlant{margin-top:6px;flex:none!important}
+#shRec .rcSub{margin-top:6px;gap:8px}
+#shRec .rcSub button{flex:1 1 0!important;width:auto;min-width:0;height:48px!important;padding:0!important;font-size:15px!important;margin:0}
 /* 이름표·핀도 같은 도트 글꼴 */
 .pin,.lmk{font-family:'IBM Plex Sans KR','Noto Sans KR',sans-serif!important;letter-spacing:0}   /* 글꼴 하나로 통일 */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -469,8 +470,7 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 <div class="tags"><span class="ago" id="rcPlace">서현역 광장</span><button type="button" class="lsX" id="rcClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="chips" id="chips" role="group" aria-label="변조 방식"></div>
 <div class="recBox"><div class="recT"><span id="rcT">00:00</span><small> / 00:30</small></div><button class="rec" id="rcBtn" aria-label="녹음 시작"><i></i></button></div>
-<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>들어보기</button></div>
-<button class="main" id="rcPlant" disabled>두고 가기</button>
+<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>들어보기</button><button class="main" id="rcPlant" disabled>두고 가기</button></div>
 </div>
 </section>
 <p class="note" id="note" hidden></p>
