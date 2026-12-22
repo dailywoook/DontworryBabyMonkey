@@ -393,6 +393,7 @@ html,body{background-color:#060b1f}
 @media (prefers-reduced-motion:no-preference){#tst:not([hidden]){animation:tstIn .18s ease-out}}
 @keyframes tstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #lsAgo.mine{color:#ffb45a}
+body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지역 버튼을 뺀 자리로 제목을 올림 */
 #shListen .ago{margin-left:0}
 .lsX{margin-left:auto;width:36px;height:36px;margin-top:-8px;margin-right:-8px;display:grid;place-items:center;background:transparent;border:0;color:#c9d4f2;cursor:pointer}
 .lsX svg{width:20px;height:20px}
@@ -412,8 +413,6 @@ html,body{background-color:#060b1f}
 <span class="logo">SHOUT-OUT</span>
 <span class="chip" id="chip" hidden>미리보기</span>
 <div class="rbs" id="rbs">
-<button id="bReg" class="round wide" aria-label="강남역으로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span id="bRegT">강남역</span></button>
-<button id="bHome" class="round" aria-label="동네 전체 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
 <button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 </header>
@@ -500,15 +499,18 @@ moon.castShadow = true;
 moon.shadow.mapSize.set(3072, 3072);
 Object.assign(moon.shadow.camera, {left: -78, right: 78, top: 78, bottom: -78, near: 1, far: 200});
 moon.shadow.bias = -0.0005;
-scene.add(moon);
+scene.add(moon, moon.target);
 
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: 0.92, ...o});
 const glow = (c, k) => new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k), toneMapped: false});
 
 // ===== 동네: 지역별(서현역 · 행궁동)로 따로 짓고, 지역을 바꾸면 통째로 바꿔 보여 줌 =====
 const world = {seohyeon: new THREE.Group(), haenggung: new THREE.Group(), gangnam: new THREE.Group()};
-scene.add(world.seohyeon, world.haenggung, world.gangnam); world.haenggung.visible = false; world.gangnam.visible = false;
+scene.add(world.seohyeon, world.haenggung, world.gangnam);
 let REG = 'seohyeon', G = world.seohyeon;
+const OFF = {haenggung: -150, seohyeon: 0, gangnam: 150};   // 동네마다 지도에서 놓인 가로 위치
+const regOf = x => x > 75 ? 'gangnam' : x < -75 ? 'haenggung' : 'seohyeon';
+const gX = s => s.p[0] + OFF[s.reg];   // 장소의 지도 전체 기준 x
 const REGION = {seohyeon: {name: '서현역 광장', dong: '서현동', other: 'gangnam', short: '서현역'}, gangnam: {name: '강남역 사거리', dong: '역삼동', other: 'haenggung', short: '강남역'}, haenggung: {name: '화성행궁 광장', dong: '행궁동', other: 'seohyeon', short: '행궁동'}};
 const flat = (w, d, mat, x, z, y = 0, to = G) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
@@ -517,7 +519,7 @@ const flat = (w, d, mat, x, z, y = 0, to = G) => {
 const put3 = (o, x, y, z, ry = 0, to = G) => { o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; to.add(o); return o; };
 const box = (w, h, d, mat, x, y, z, to = G) => put3(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), x, y, z, 0, to);
 // 공통 땅 · 하천(서현: 탄천 / 행궁동: 수원천)
-flat(260, 260, std(0x1a2a5e), 0, 0, 0, scene);
+flat(560, 260, std(0x1a2a5e), 0, 0, 0, scene);   // 세 동네를 한 지도로: 행궁동 · 서현역 · 강남역을 가로로 이어 붙임
 const riverMat = std(0x0b1d55, {roughness: 0.22, metalness: 0.5, emissive: 0x0a1a50, emissiveIntensity: 0.35}), riverPath = std(0x4f5272);
 for (const r of ['seohyeon', 'haenggung']) { flat(5.2, 180, riverMat, -18, 0, 0.025, world[r]); flat(1.5, 180, riverPath, -14.4, 0, 0.022, world[r]); }   // 탄천·수원천 (강남엔 없음)
 
@@ -632,14 +634,14 @@ function buildRoads({north = true, river = true}) {
   const asphalt = std(0x323d6b, {roughness: 0.93});
   const vz0 = north ? -80 : 4.3, VZ1 = 80;
   flat(4, VZ1 - vz0, asphalt, 0, (VZ1 + vz0) / 2, 0.02);
-  flat(170, 3.4, asphalt, 15, 6, 0.021);
+  flat(150, 3.4, asphalt, 0, 6, 0.021);
   // 차선: 가운데 노란 겹선 · 흰 점선 · 횡단보도 · 정지선 (교차로와 횡단보도 위에는 차선을 긋지 않음)
   const yel = [], wht = [], m4 = (x, z, w, d) => { dummy.position.set(x, 0.026, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(w, 1, d); dummy.updateMatrix(); return dummy.matrix.clone(); };
   const vOk = z => z < -0.5 || z > 12.5, hOk = x => (x < -6.6 || x > 6.6) && (!river || x < -21 || x > -15);
   for (let z = vz0 + 0.5; z < VZ1; z += 1) if (vOk(z - 0.5) && vOk(z + 0.5)) yel.push(m4(-0.08, z, 0.06, 1.01), m4(0.08, z, 0.06, 1.01));
-  for (let x = -70; x < 100; x += 1) if (hOk(x - 0.5) && hOk(x + 0.5)) yel.push(m4(x, 5.92, 1.01, 0.06), m4(x, 6.08, 1.01, 0.06));
+  for (let x = -74.5; x < 75; x += 1) if (hOk(x - 0.5) && hOk(x + 0.5)) yel.push(m4(x, 5.92, 1.01, 0.06), m4(x, 6.08, 1.01, 0.06));
   for (let z = vz0 + 0.6; z < VZ1; z += 2.2) if (vOk(z - 0.55) && vOk(z + 0.55)) for (const sx of [-1, 1]) wht.push(m4(sx * 1.0, z, 0.07, 1.1));
-  for (let x = -70; x < 100; x += 2.2) if (hOk(x - 0.55) && hOk(x + 0.55)) for (const sz of [-1, 1]) wht.push(m4(x, 6 + sz * 0.85, 1.1, 0.07));
+  for (let x = -74; x < 75; x += 2.2) if (hOk(x - 0.55) && hOk(x + 0.55)) for (const sz of [-1, 1]) wht.push(m4(x, 6 + sz * 0.85, 1.1, 0.07));
   const cross = [[0, 11.5, 'v'], [5.7, 6, 'h'], [-5.7, 6, 'h']]; if (north) cross.push([0, 0.5, 'v']);
   for (const [cx, cz, o] of cross) for (let k = -1.6; k <= 1.61; k += 0.55) wht.push(o === 'v' ? m4(cx + k, cz, 0.3, 1.5) : m4(cx, cz + k, 1.5, 0.3));
   wht.push(m4(1, 12.45, 2, 0.12), m4(-6.65, 6.85, 0.12, 1.7), m4(6.65, 5.15, 0.12, 1.7)); if (north) wht.push(m4(-1, -0.45, 2, 0.12));   // 정지선
@@ -661,9 +663,9 @@ function buildRoads({north = true, river = true}) {
   const rowX = (x0, x1, zc, sg) => { const n = Math.max(1, Math.round((x1 - x0) / tile)), tw = (x1 - x0) / n;
     for (let k = 0; k < n; k++) { const x = x0 + tw * (k + 0.5); for (let q = 0; q < SW_N; q++) pt(x, zc + sg * (0.55 * q - 0.22), tw, 0.6); cb(x, zc - sg * 0.56, tw - gap, 0.12); } };
   for (const [zc, sg] of [[3.7, -1], [8.3, 1]]) {
-    const w0 = river ? -13 : -70; if (river) rowX(-70, -21.2, zc, sg);   // 하천 건너 서쪽
-    if (!north && zc < 6) rowX(w0, 90, zc, sg);
-    else { rowX(w0, -2.12, zc, sg); rowX(2.12, 90, zc, sg); }
+    const w0 = river ? -13 : -75; if (river) rowX(-75, -21.2, zc, sg);   // 하천 건너 서쪽
+    if (!north && zc < 6) rowX(w0, 75, zc, sg);
+    else { rowX(w0, -2.12, zc, sg); rowX(2.12, 75, zc, sg); }
   }
   const ug = new THREE.BoxGeometry(1, 1, 1);
   const tm = inst(ug, std(0xffffff, {roughness: 0.95}), tiles); tm.receiveShadow = true; tc.forEach((c, k) => tm.setColorAt(k, c));
@@ -675,7 +677,7 @@ function buildRoads({north = true, river = true}) {
     box(0.1, 2.2, 0.1, poleMat, x, 1.1, z); const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), bulbMat); b.position.set(x, 2.25, z); G.add(b);
     if (i < 7) { const l = new THREE.PointLight(0xffa860, 14, 9, 1.8); l.position.set(x, 2.1, z); G.add(l); }
   });
-  blocks.push([-5.1, 5.1, north ? -90 : 1.3, 90], [-90, 100, 1.3, 10.7]); if (river) blocks.push([-21, -13.4, -90, 90]);
+  blocks.push([-5.1, 5.1, north ? -90 : 1.3, 90], [-80, 80, 1.3, 10.7]); if (river) blocks.push([-21, -13.4, -90, 90]);
 }
 
 // ---- 뭉게 나무: 랜드마크를 비운 빈 땅만 채움 ----
@@ -969,6 +971,17 @@ const billboards = [];
 }
 flushWins(); buildTrees();
 G = world.seohyeon;
+// 세 동네를 한 지도로 이어 붙임. 불빛(점 조명)은 휴대폰 부담을 줄이려고 지금 보고 있는 동네 것만 켬
+const regLights = {};
+for (const k in world) { world[k].position.x = OFF[k]; regLights[k] = []; world[k].traverse(o => { if (o.isPointLight) regLights[k].push(o); }); }
+function lightsFor(r) { for (const k in regLights) regLights[k].forEach(l => { l.visible = k === r; }); }
+lightsFor(REG);
+function followRegion() {   // 카메라가 보는 곳이 다른 동네로 넘어가면 그 동네를 지금 동네로
+  if (Math.abs(target.x - OFF[REG]) < 82) return;
+  const r = regOf(target.x); if (r === REG) return;
+  REG = r; G = world[r]; lightsFor(r);
+  if (soStage === 'ready' && !sheetOn && Date.now() > msgUntil) homeLabel();
+}
 
 // 차: 우측통행으로 찻길을 오가고, 교차로에선 신호(18초 주기)에 맞춰 멈췄다 감
 const cars = [];
@@ -994,11 +1007,10 @@ const cars = [];
     [[1, 6.4], [1, 7.2], [-1, 5.6], [-1, 4.8]].forEach(([dir, lane], li) => { for (let j = 0; j < 3; j++) mkCar(reg, 'h', dir, lane, -60 + j * 50 + li * 7, k++); });
   }
 }
-const JUNC = {v: [1.2, 10.8], h: [-5.2, 5.2]}, RANGE = {v: [-74, 74], h: [-66, 92]};
+const JUNC = {v: [-0.45, 12.45], h: [-6.65, 6.65]}, RANGE = {v: [-74, 74], h: [-75, 75]};
 function stepCars(t, dt) {
   const ph = t % 18, green = ph < 5 ? 'v' : ph >= 9 && ph < 14 ? 'h' : '';   // 신호 사이 4초는 교차로를 비우는 시간
   for (const c of cars) {
-    if (c.reg !== REG && t > 0) continue;
     const [a, b] = JUNC[c.axis], front = c.s + c.dir * 0.8;
     let lim = Infinity;                                       // 이번 프레임에 갈 수 있는 최대 거리
     const before = c.dir > 0 ? front <= a + 0.01 : front >= b - 0.01;
@@ -1048,7 +1060,6 @@ const folk = [];
 }
 function stepFolk(t, dt) {
   for (const p of folk) {
-    if (t > 0 && p.reg !== REG) continue;
     let x, z, hx, hz;
     if (p.kind === 'line') {
       const ax = p.a[0], az = p.a[1], L = Math.hypot(p.b[0] - ax, p.b[1] - az), dx = (p.b[0] - ax) / L, dz = (p.b[1] - az) / L;
@@ -1114,7 +1125,7 @@ function makeSpot(s, i) {
   const orb = cassette(); orb.position.set(x, 0.95, z); orb.rotation.y = i * 1.3; world[s.reg].add(orb);   // 두고 간 목소리 = 카세트테이프
   const beam = new THREE.Object3D();
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 40), ringMat.clone()); ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.06, z); world[s.reg].add(ring);
-  s.orb = orb; s.ring = ring; s.beam = beam; orb.visible = beam.visible = ring.visible = false; s.anchor = new THREE.Vector3(x, 2.1, z);
+  s.orb = orb; s.ring = ring; s.beam = beam; orb.visible = beam.visible = ring.visible = false; s.anchor = new THREE.Vector3(x + OFF[s.reg], 2.1, z);
   const b = document.createElement('button');
   b.className = 'pin'; b.textContent = '이야기 ' + s.n;
   b.setAttribute('aria-label', s.name + ', 이야기 ' + s.n + '개');
@@ -1143,7 +1154,7 @@ const LMK = [
   {reg: 'haenggung', name: '화홍문 · 방화수류정', p: [-18, -14], y: 3.4},
   {reg: 'haenggung', name: '행궁동 벽화골목', p: [-7, 15], y: 2.6}
 ];
-LMK.forEach(l => { l.anchor = new THREE.Vector3(l.p[0], l.y, l.p[1]); const e = document.createElement('div'); e.className = 'lmk'; e.textContent = l.name; e.setAttribute('aria-hidden', 'true'); pinWrap.appendChild(e); l.el = e; });
+LMK.forEach(l => { l.anchor = new THREE.Vector3(l.p[0] + OFF[l.reg], l.y, l.p[1]); const e = document.createElement('div'); e.className = 'lmk'; e.textContent = l.name; e.setAttribute('aria-hidden', 'true'); pinWrap.appendChild(e); l.el = e; });
 const PIN_DD = 56;   // 기본 지도 시야(약 69)보다 조금 확대하면 이야기 표시가 보임 (장소 이름은 항상)
 
 // falling snow
@@ -1225,7 +1236,7 @@ function mainBtn() {
   bP.disabled = false;
 }
 const icMic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const nearest = () => spots.filter(s => s.reg === REG).sort((a, b) => distM(a) - distM(b))[0];
+const nearest = () => spots.slice().sort((a, b) => distM(a) - distM(b))[0];
 let toastT = 0;
 // 토스트: 위쪽 떠 있는 캡슐. kind 'err'면 빨간 글씨, retry가 있으면 '다시 시도' 버튼
 function toast(a, b, kind, retry) {
@@ -1419,27 +1430,11 @@ bP.addEventListener('click', () => {
   if (soStage !== 'ready') return;
   shout(); openRec();
 });
-document.getElementById('bHome').addEventListener('click', () => {
-  if (active >= 0) pick(active);
-  wide = !wide; zoom = 1; mulGoal = wide ? 1.7 : 0.75; PAN.set(0, 0, 0); azGoal = 0; velX = velY = velA = 0;
-  if (wide) goal.set(0, 0, 0);
-});
 document.getElementById('bMe').addEventListener('click', () => {
   wide = false; zoom = 1; PAN.set(0, 0, 0); azGoal = 0; velX = velY = velA = 0;
   if (active >= 0) pick(active);
   mulGoal = soStage === 'ready' ? 0.75 : 0.42; goal.set(M.position.x, 0, M.position.z); shout();
 });
-// 지역 바꾸기: 서현역 ⇄ 행궁동 (동네를 통째로 바꾸고 원숭이는 광장 앞으로)
-function setRegion(r) {
-  if (r === REG) return;
-  if (active >= 0) pick(active);
-  REG = r; for (const k in world) world[k].visible = k === r; G = world[r];
-  M.position.copy(HOME); M.rotation.y = 0.42; mGoal = null; wide = false; zoom = 1; mulGoal = 0.75; PAN.set(0, 0, 0); azGoal = AZ = 0;
-  goal.set(HOME.x, 0, HOME.z); target.copy(goal);
-  const o = REGION[REGION[r].other]; document.getElementById('bRegT').textContent = o.short; document.getElementById('bReg').setAttribute('aria-label', o.short + '(으)로 이동');
-  say(REGION[r].name, REGION[r].dong + '으로 옮겨 왔어요'); mainBtn(); shout();
-}
-document.getElementById('bReg').addEventListener('click', () => setRegion(REGION[REG].other));
 // 바닥을 누르면 원숭이가 그곳으로 걸어감
 const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
 let down = null, zoom = 1;
@@ -1456,7 +1451,7 @@ function panBy(dx, dy) {
   const el = Math.max(0.35, Math.abs(Math.sin(Math.atan2(camera.position.y - target.y, Math.hypot(camera.position.x - target.x, camera.position.z - target.z)))));
   const ox = PAN.x, oz = PAN.z;
   PAN.addScaledVector(_r, -dx * k).addScaledVector(_f, dy * k / el);
-  if (PAN.length() > 90) PAN.setLength(90);
+  if (PAN.length() > 230) PAN.setLength(230);
   target.x += PAN.x - ox; target.z += PAN.z - oz; goal.x += PAN.x - ox; goal.z += PAN.z - oz;   // 손가락을 바로 따라오게(지연 없이)
 }
 function rotBy(da) { if (soStage !== 'ready') return; azGoal += da; AZ += da; }
@@ -1490,11 +1485,11 @@ renderer.domElement.addEventListener('pointerup', e => {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   if (soStage === 'ready') {   // 카세트테이프를 누르면 그 자리 이야기 듣기 (조금 넉넉하게 잡음)
     let bi = -1, bd = 1.3;
-    spots.forEach((s, j) => { if (s.reg !== REG || !s.orb.visible) return; const d = ray.ray.distanceToPoint(s.orb.getWorldPosition(_r)); if (d < bd) { bd = d; bi = j; } });
+    spots.forEach((s, j) => { if (!s.orb.visible) return; const d = ray.ray.distanceToPoint(s.orb.getWorldPosition(_r)); if (d < bd) { bd = d; bi = j; } });
     if (bi >= 0) { openListen(bi); return; }
   }
   if (!ray.ray.intersectPlane(floor, hit)) return;
-  hit.x = Math.max(-70, Math.min(70, hit.x)); hit.z = Math.max(-70, Math.min(70, hit.z));
+  hit.x = Math.max(-220, Math.min(220, hit.x)); hit.z = Math.max(-70, Math.min(70, hit.z));
   mGoal = hit.clone();
   if (soStage === 'ask') pickSpot();
 });
@@ -1503,30 +1498,30 @@ let blinkAt = 1.5, blinkT = -9;
 // 차에 부딪히면 못 지나감: 차 몸체(+원숭이 반경)와 겹치는 쪽으로는 움직이지 않고, 막히지 않은 방향으로만 미끄러짐
 const MON_R = 0.42;
 function carHit(x, z) {
-  for (const c of cars) { if (c.reg !== REG) continue;
-    const p = c.g.position, hx = (c.axis === 'v' ? 0.42 : 0.8) + MON_R, hz = (c.axis === 'v' ? 0.8 : 0.42) + MON_R;
-    if (Math.abs(x - p.x) < hx && Math.abs(z - p.z) < hz) return c; }
+  for (const c of cars) {
+    const px = c.g.position.x + OFF[c.reg], pz = c.g.position.z, hx = (c.axis === 'v' ? 0.42 : 0.8) + MON_R, hz = (c.axis === 'v' ? 0.8 : 0.42) + MON_R;
+    if (Math.abs(x - px) < hx && Math.abs(z - pz) < hz) return c; }
   return null;
 }
 let bumpT = -9, knX = 0, knZ = 0, hopV = 0;
 function bounce(c, k = 1) {                                    // 차에 박음: 차 반대쪽(+차가 가던 방향)으로 통 튕겨 나감
   if (hopV !== 0 || M.position.y > 0.01) return;
   const p = c.g.position, fx = c.axis === 'h' ? c.dir : 0, fz = c.axis === 'v' ? c.dir : 0;
-  let ax = M.position.x - p.x, az = M.position.z - p.z; const L = Math.hypot(ax, az) || 1; ax /= L; az /= L;
+  let ax = M.position.x - p.x - OFF[c.reg], az = M.position.z - p.z; const L = Math.hypot(ax, az) || 1; ax /= L; az /= L;
   // 치였을 땐 길 밖(옆)으로 튕겨서 같은 차에 또 치이지 않게
-  const side = Math.sign(c.axis === 'v' ? M.position.x - p.x : M.position.z - p.z) || 1;
+  const side = Math.sign(c.axis === 'v' ? M.position.x - p.x - OFF[c.reg] : M.position.z - p.z) || 1;
   if (k > 0) { knX = (c.axis === 'v' ? side * 6 : 0) + fx * 3; knZ = (c.axis === 'h' ? side * 6 : 0) + fz * 3; }
   else { knX = ax * 6; knZ = az * 6; }
   hopV = 5.5 + 1.5 * k; mGoal = null; bumpT = clock.getElapsedTime(); shout();
 }
 // 사람과 부딪힘: 차보다 아주 작게 통 튐
 function folkHit(x, z) {
-  for (const f of folk) { if (f.reg !== REG) continue; const p = f.g.position; if (Math.hypot(x - p.x, z - p.z) < 0.32 + MON_R) return f; }
+  for (const f of folk) { if (Math.hypot(x - f.g.position.x - OFF[f.reg], z - f.g.position.z) < 0.32 + MON_R) return f; }
   return null;
 }
 function nudge(f) {
   if (hopV !== 0 || M.position.y > 0.01) return;
-  const p = f.g.position; let ax = M.position.x - p.x, az = M.position.z - p.z; const L = Math.hypot(ax, az) || 1;
+  const p = f.g.position; let ax = M.position.x - p.x - OFF[f.reg], az = M.position.z - p.z; const L = Math.hypot(ax, az) || 1;
   knX = ax / L * 2.2; knZ = az / L * 2.2; hopV = 2.4; bumpT = clock.getElapsedTime();
 }
 function tryMove(nx, nz) {
@@ -1543,7 +1538,7 @@ function stepMonkey(t, dt) {
   if (fall === 0 && hopV === 0 && M.position.y < 0.01) { const hc = carHit(M.position.x, M.position.z); if (hc) bounce(hc, 1); else { const hf = folkHit(M.position.x, M.position.z); if (hf) nudge(hf); } }   // 지나가던 차에 치임
   if (hopV !== 0 || M.position.y > 0 && fall === 0) {          // 튕김: 뒤로 날아가며 통 뛰었다 착지
     M.position.y += hopV * dt; hopV -= 22 * dt;
-    const nx = M.position.x + knX * dt, nz = M.position.z + knZ * dt; if (!carHit(nx, nz)) { M.position.x = Math.max(-70, Math.min(70, nx)); M.position.z = Math.max(-70, Math.min(70, nz)); }
+    const nx = M.position.x + knX * dt, nz = M.position.z + knZ * dt; if (!carHit(nx, nz)) { M.position.x = Math.max(-220, Math.min(220, nx)); M.position.z = Math.max(-70, Math.min(70, nz)); }
     M.rotation.z = Math.sin(Math.min(1, M.position.y) * 3) * 0.25;
     if (M.position.y <= 0) { M.position.y = 0; hopV = 0; knX = knZ = 0; M.rotation.z = 0; }
   }
@@ -1556,7 +1551,7 @@ function stepMonkey(t, dt) {
     mGoal = null;
     const f = new THREE.Vector3().subVectors(target, camera.position); f.y = 0; f.normalize();
     const dx = f.x * -st.y + -f.z * st.x, dz = f.z * -st.y + f.x * st.x, sp = 3.6 * st.m * dt;
-    tryMove(Math.max(-70, Math.min(70, M.position.x + dx * sp)), Math.max(-70, Math.min(70, M.position.z + dz * sp)));
+    tryMove(Math.max(-220, Math.min(220, M.position.x + dx * sp)), Math.max(-70, Math.min(70, M.position.z + dz * sp)));
     const ry = Math.atan2(dx, dz); let dr = ry - M.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); M.rotation.y += dr * 0.3;
     walking = true;
     if (soStage === 'pick') chip.textContent = '고르는 중 · ' + Math.round(Math.hypot(M.position.x - HOME.x, M.position.z - HOME.z) * 10) + 'm 옮김';
@@ -1702,19 +1697,20 @@ function frame() {
     v.copy(s.anchor).project(camera);
     const py = (-v.y * 0.5 + 0.5) * innerHeight, vis = v.z < 1 && py > uiTop && py < uiBot && Math.abs(v.x) < 1.05;   // 위·아래 UI와 겹치면 숨김
     const near = soStage === 'ready' && (dd <= PIN_DD || (sheetOn && i === active));
-    s.el.style.display = vis && near && soStage === 'ready' && s.reg === REG ? '' : 'none';
+    s.el.style.display = vis && near && soStage === 'ready' ? '' : 'none';
     const px = (v.x * 0.5 + 0.5) * innerWidth, hw = Math.min(s.el.offsetWidth, innerWidth - 32) / 2 || 0;
     s.el.style.transform = `translate(${Math.max(16 + hw, Math.min(innerWidth - 16 - hw, px))}px,${py}px) translate(-50%,-100%)`;
   });
   const showL = soStage === 'ready' && !sheetOn;
   LMK.forEach(l => {
-    if (!showL || l.reg !== REG) { l.el.classList.remove('on'); return; }
+    if (!showL) { l.el.classList.remove('on'); return; }
     v.copy(l.anchor).project(camera);
     const px = (v.x * 0.5 + 0.5) * innerWidth, py = (-v.y * 0.5 + 0.5) * innerHeight, vis = v.z < 1 && py > uiTop && py < uiBot && Math.abs(v.x) < 1.0;
     l.el.classList.toggle('on', vis); if (vis) l.el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
   });
   if (meEl.style.display !== 'none') { v.copy(meAnchor).project(camera); meEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
-  stepOcc(dt);
+  stepOcc(dt); followRegion();
+  moon.position.set(Math.round(target.x / 4) * 4 - 25, 45, Math.round(target.z / 4) * 4 - 12); moon.target.position.set(moon.position.x + 25, 0, moon.position.z + 12);   // 그림자가 보는 곳을 따라감
   post.uniforms.time.value = t;
   composer.render();
   requestAnimationFrame(frame);
@@ -1723,26 +1719,26 @@ frame();
 // ---------- 근처 이야기 목록 (v1) ----------
 const HEAR = 60, MSG = ['오늘 노을 진짜 예뻤어', '여기 붕어빵 아저씨 아직 계신가요', '막차 놓쳐서 걷는 중', '여기서 처음 고백했었는데'];
 spots.forEach((s, i) => { s.msg = MSG[i % MSG.length]; });
-const distM = s => Math.round(Math.hypot(s.p[0] - M.position.x, s.p[1] - M.position.z) * 10);
+const distM = s => Math.round(Math.hypot(gX(s) - M.position.x, s.p[1] - M.position.z) * 10);
 const listEl = document.getElementById('list');
 let msgUntil = 0, placeTxt = '';
 const homeLabel = () => { typing++; l1.textContent = REGION[REG].name; l2.textContent = placeTxt; l1.insertAdjacentHTML('beforeend', '<span class="caret"></span>'); };
 const icSpk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>';
 let listKey = '';
 function renderList(force) {
-  const top = spots.map((s, i) => ({s, i, d: distM(s)})).filter(o => o.s.reg === REG).sort((a, b) => a.d - b.d).slice(0, 2);
+  const top = spots.map((s, i) => ({s, i, d: distM(s)})).sort((a, b) => a.d - b.d).slice(0, 2);
   const key = top.map(o => o.i + ':' + Math.round(o.d / 5) + ':' + (o.i === active)).join('|');
   if (!force && key === listKey) return; listKey = key;
   listEl.innerHTML = top.map(o => { const on = o.d <= HEAR; return `<li data-i="${o.i}" class="${o.i === active ? 'sel' : ''}"><span class="ic ${on ? 'on' : ''}">${icSpk}</span><span class="tx"><span class="t1">${o.s.name}</span><span class="t2">이야기 ${o.s.n}개 · ${o.d}m</span></span><span class="st ${on ? 'on' : ''}">${on ? '듣기 가능' : (o.d - HEAR) + 'm 더'}</span></li>`; }).join('');
   const moved = Math.round(Math.hypot(M.position.x - HOME.x, M.position.z - HOME.z) * 10);
-  placeTxt = moved < 20 ? '' : `처음 자리에서 ${moved}m · ${REGION[REG].dong}`;
+  placeTxt = moved < 20 ? '' : moved > 400 ? REGION[REG].dong : `처음 자리에서 ${moved}m · ${REGION[REG].dong}`;
   if (soStage === 'ready' && !sheetOn && Date.now() > msgUntil && l2.textContent !== placeTxt) homeLabel();
 }
 listEl.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(+li.dataset.i); });
 const fmtD = d => d < 1000 ? d + 'm' : (d / 1000).toFixed(1) + 'km';
 setInterval(() => {
   if (!listEl.hidden) renderList(true); mainBtn();
-  spots.forEach(s => { if (s.reg !== REG) return; const t = '이야기 ' + s.n + ' · ' + fmtD(distM(s)); if (s.el.textContent !== t) s.el.textContent = t; });   // 핀 캡슐: 남은 거리
+  spots.forEach(s => { const t = '이야기 ' + s.n + ' · ' + fmtD(distM(s)); if (s.el.textContent !== t) s.el.textContent = t; });   // 핀 캡슐: 남은 거리
 }, 300);
 
 
@@ -1930,12 +1926,12 @@ document.getElementById('rcPlant').addEventListener('click', () => {
   if (!rcOut) return;
   // 지금 자리에서 가장 가까운 장소(60m 안)에 더하고, 없으면 이 자리에 새 장소
   const mx = M.position.x, mz = M.position.z;
-  let best = -1, bd = 1e9; spots.forEach((p, i) => { if (p.reg !== REG) return; const d = Math.hypot(p.p[0] - mx, p.p[1] - mz); if (d < bd) { bd = d; best = i; } });
+  const mr = regOf(mx); let best = -1, bd = 1e9; spots.forEach((p, i) => { const d = Math.hypot(gX(p) - mx, p.p[1] - mz); if (d < bd) { bd = d; best = i; } });
   const story = {t: '', ago: '방금', f: rcF, url: rcOut.url, sec: rcOut.sec, mine: true};
   if (best >= 0 && bd <= 6) { spots[best].st.unshift(story); spots[best].n = spots[best].st.length; }
   else {
-    const near = best >= 0 ? spots[best].name.replace(/ 근처$/, '') + ' 근처' : REGION[REG].name;
-    const sp = {reg: REG, name: near, p: [mx + Math.sin(M.rotation.y) * 1.2, mz + Math.cos(M.rotation.y) * 1.2], st: [story]}; sp.n = 1;
+    const near = best >= 0 ? spots[best].name.replace(/ 근처$/, '') + ' 근처' : REGION[mr].name;
+    const sp = {reg: mr, name: near, p: [mx - OFF[mr] + Math.sin(M.rotation.y) * 1.2, mz + Math.cos(M.rotation.y) * 1.2], st: [story]}; sp.n = 1;
     spots.push(sp); makeSpot(sp, spots.length - 1); sp.orb.visible = true;
   }
   rcRaw = null; rcOut = null; rcPrev && rcPrev.pause(); rcPrev = null;
