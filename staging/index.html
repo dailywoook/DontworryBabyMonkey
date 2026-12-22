@@ -1196,27 +1196,27 @@ stepFolk(0, 0);   // 처음 자리 잡기(움직임 줄이기 설정에서도 �
 
 // voice pins
 const spots = [
-  {"reg": "seohyeon", "name": "탄천 산책로 벤치", "p": [-14.4, -5], "st": [{"t": "팀장님, 저 사실 그 일 제가 다 했어요", "ago": "어제", "f": "m1"}, {"t": "여기 앉아서 매일 퇴근 연습해요. 진짜 퇴근은 언제 하죠", "ago": "3일 전", "f": "m3"}, {"t": "오늘 처음으로 회사 안 가고 여기까지 걸어왔어요", "ago": "1주 전", "f": "m2"}]},
-  {"reg": "seohyeon", "name": "시계탑 아래", "p": [4.4, 2.2], "st": [{"t": "막차 놓쳐서 걷는 중", "ago": "방금", "f": "m1"}, {"t": "삼 년 전 여기서 기다리던 사람, 결국 안 왔어요", "ago": "어제", "f": "m3"}]},
-  {"reg": "seohyeon", "name": "서현역 AK플라자 앞", "p": [3.0, -6.5], "st": [{"t": "엄마 생일 선물 사러 왔다가 내 것만 샀어요", "ago": "2시간 전", "f": "m1"}, {"t": "여기 붕어빵 아저씨 아직 계신가요", "ago": "어제", "f": "m2"}]},
-  {"reg": "seohyeon", "name": "골목 놀이터", "p": [8.2, 11.9], "st": [{"t": "어릴 때 여기서 넘어져서 생긴 흉터, 아직 있어요", "ago": "5일 전", "f": "m1"}]},
-  {"reg": "seohyeon", "name": "로데오거리 입구", "p": [-3.0, 11.6], "st": [{"t": "여기서 처음 고백했었는데", "ago": "3시간 전", "f": "m1"}, {"t": "친구한테 돈 빌려준 거, 사실 아직 기다려요", "ago": "어제", "f": "m3"}, {"t": "오늘 머리 망했는데 아무도 말을 안 해 줘요", "ago": "2일 전", "f": "m2"}]},
-  {"reg": "seohyeon", "name": "중앙공원 호숫가", "p": [-31, 26], "st": [{"t": "오늘 노을 진짜 예뻤어", "ago": "방금", "f": "m1"}, {"t": "회사 그만두고 싶다는 말, 여기다 두고 가요", "ago": "4시간 전", "f": "m3"}, {"t": "강아지랑 산책하던 길인데 이제 혼자 걸어요", "ago": "1주 전", "f": "m1"}]},
-  {"reg": "seohyeon", "name": "분당구청 앞", "p": [-36, 3.6], "st": [{"t": "민원 넣으러 왔다가 그냥 돌아가요", "ago": "어제", "f": "m2"}]},
-  {"reg": "seohyeon", "name": "서현역 2번 출구", "p": [-4.5, -1.5], "st": [{"t": "다들 괜찮은 척하는 거 맞죠", "ago": "30분 전", "f": "m1"}, {"t": "출근길에 매일 마주치는 분, 오늘 안 보이시네요", "ago": "어제", "f": "m3"}]},
-  {"reg": "seohyeon", "name": "버스 정류장", "p": [4.6, 9.8], "st": [{"t": "회의 때 하고 싶던 말, 여기 두고 가요", "ago": "1시간 전", "f": "m2"}, {"t": "9번 버스 기사님, 매일 기다려 주셔서 고마워요", "ago": "2일 전", "f": "m1"}]},
-  {"reg": "seohyeon", "name": "편의점 앞 의자", "p": [-9, 10.5], "st": [{"t": "삼각김밥 하나로 저녁 때우는 중이에요", "ago": "방금", "f": "m1"}, {"t": "알바 마지막 날이에요. 아무한테도 말 안 했어요", "ago": "3일 전", "f": "m3"}]},
-  {"reg": "seohyeon", "name": "시범단지 산책길", "p": [14, -14], "st": [{"t": "이사 가기 전에 이 길 한 번 더 걷고 싶었어요", "ago": "어제", "f": "m1"}, {"t": "윗집 피아노 소리, 사실 좋아해요", "ago": "4일 전", "f": "m2"}]},
-  {"reg": "seohyeon", "name": "탄천 징검다리", "p": [-17, 14], "st": [{"t": "여기서 미안하다고 했어야 했는데", "ago": "6시간 전", "f": "m3"}]},
-  {"reg": "gangnam", "name": "강남스퀘어 하트 앞", "p": [5.0, -1.8], "st": [{"t": "소개팅 상대가 사진이랑 너무 달라요. 저도요", "ago": "방금", "f": "m1"}, {"t": "여기서 기다리는 거 오늘이 마지막이에요", "ago": "어제", "f": "m3"}, {"t": "연봉 협상 망했어요. 웃으면서 나왔어요", "ago": "2일 전", "f": "m2"}]},
-  {"reg": "gangnam", "name": "11번 출구 퇴근길", "p": [3.0, -9], "st": [{"t": "오늘도 야근. 그래도 내일은 금요일", "ago": "2시간 전", "f": "m1"}, {"t": "사표 가방에 넣고 다닌 지 일 년째", "ago": "어제", "f": "m3"}]},
-  {"reg": "gangnam", "name": "테헤란로 회사 앞", "p": [22, 3.6], "st": [{"t": "면접 붙었어요. 아직 아무한테도 말 못 했어요", "ago": "1시간 전", "f": "m1"}, {"t": "옆자리 동료가 제 아이디어로 칭찬받았어요", "ago": "3일 전", "f": "m2"}]},
-  {"reg": "gangnam", "name": "삼성타운 앞", "p": [-3.6, 40], "st": [{"t": "부모님은 제가 여기 다니는 줄 아세요", "ago": "어제", "f": "m3"}]},
-  {"reg": "gangnam", "name": "교보타워 앞", "p": [-3.6, -44], "st": [{"t": "서점에서 세 시간 있다가 아무것도 안 샀어요", "ago": "5일 전", "f": "m1"}]},
-  {"reg": "haenggung", "name": "신풍루 앞마당", "p": [-1.6, 1.4], "st": [{"t": "할머니랑 왔던 곳인데 이제 혼자 와요", "ago": "1시간 전", "f": "m3"}, {"t": "여기 야경 보여 주고 싶은 사람이 있어요", "ago": "어제", "f": "m1"}]},
-  {"reg": "haenggung", "name": "화홍문 물가", "p": [35.6, -52], "st": [{"t": "물소리 들으러 매주 와요. 아무도 몰라요", "ago": "2일 전", "f": "m1"}, {"t": "여기서 헤어졌는데 여기가 제일 좋아요", "ago": "1주 전", "f": "m3"}]},
-  {"reg": "haenggung", "name": "행궁동 벽화골목", "p": [-3.0, 13.5], "st": [{"t": "사진 찍어 주던 친구랑 연락이 끊겼어요", "ago": "3시간 전", "f": "m2"}, {"t": "카페 차리는 게 꿈이에요. 아직 회사 다녀요", "ago": "어제", "f": "m1"}]},
-  {"reg": "haenggung", "name": "장안문 성곽길", "p": [5.5, -57.4], "st": [{"t": "성곽 한 바퀴 돌면서 생각 정리했어요. 결론은 못 냈어요", "ago": "4일 전", "f": "m1"}]}
+  {"pid": "sh-01", "reg": "seohyeon", "name": "탄천 산책로 벤치", "p": [-14.4, -5], "st": [{"t": "팀장님, 저 사실 그 일 제가 다 했어요", "ago": "어제", "f": "m1"}, {"t": "여기 앉아서 매일 퇴근 연습해요. 진짜 퇴근은 언제 하죠", "ago": "3일 전", "f": "m3"}, {"t": "오늘 처음으로 회사 안 가고 여기까지 걸어왔어요", "ago": "1주 전", "f": "m2"}]},
+  {"pid": "sh-02", "reg": "seohyeon", "name": "시계탑 아래", "p": [4.4, 2.2], "st": [{"t": "막차 놓쳐서 걷는 중", "ago": "방금", "f": "m1"}, {"t": "삼 년 전 여기서 기다리던 사람, 결국 안 왔어요", "ago": "어제", "f": "m3"}]},
+  {"pid": "sh-03", "reg": "seohyeon", "name": "서현역 AK플라자 앞", "p": [3.0, -6.5], "st": [{"t": "엄마 생일 선물 사러 왔다가 내 것만 샀어요", "ago": "2시간 전", "f": "m1"}, {"t": "여기 붕어빵 아저씨 아직 계신가요", "ago": "어제", "f": "m2"}]},
+  {"pid": "sh-04", "reg": "seohyeon", "name": "골목 놀이터", "p": [8.2, 11.9], "st": [{"t": "어릴 때 여기서 넘어져서 생긴 흉터, 아직 있어요", "ago": "5일 전", "f": "m1"}]},
+  {"pid": "sh-05", "reg": "seohyeon", "name": "로데오거리 입구", "p": [-3.0, 11.6], "st": [{"t": "여기서 처음 고백했었는데", "ago": "3시간 전", "f": "m1"}, {"t": "친구한테 돈 빌려준 거, 사실 아직 기다려요", "ago": "어제", "f": "m3"}, {"t": "오늘 머리 망했는데 아무도 말을 안 해 줘요", "ago": "2일 전", "f": "m2"}]},
+  {"pid": "sh-06", "reg": "seohyeon", "name": "중앙공원 호숫가", "p": [-31, 26], "st": [{"t": "오늘 노을 진짜 예뻤어", "ago": "방금", "f": "m1"}, {"t": "회사 그만두고 싶다는 말, 여기다 두고 가요", "ago": "4시간 전", "f": "m3"}, {"t": "강아지랑 산책하던 길인데 이제 혼자 걸어요", "ago": "1주 전", "f": "m1"}]},
+  {"pid": "sh-07", "reg": "seohyeon", "name": "분당구청 앞", "p": [-36, 3.6], "st": [{"t": "민원 넣으러 왔다가 그냥 돌아가요", "ago": "어제", "f": "m2"}]},
+  {"pid": "sh-08", "reg": "seohyeon", "name": "서현역 2번 출구", "p": [-4.5, -1.5], "st": [{"t": "다들 괜찮은 척하는 거 맞죠", "ago": "30분 전", "f": "m1"}, {"t": "출근길에 매일 마주치는 분, 오늘 안 보이시네요", "ago": "어제", "f": "m3"}]},
+  {"pid": "sh-09", "reg": "seohyeon", "name": "버스 정류장", "p": [4.6, 9.8], "st": [{"t": "회의 때 하고 싶던 말, 여기 두고 가요", "ago": "1시간 전", "f": "m2"}, {"t": "9번 버스 기사님, 매일 기다려 주셔서 고마워요", "ago": "2일 전", "f": "m1"}]},
+  {"pid": "sh-10", "reg": "seohyeon", "name": "편의점 앞 의자", "p": [-9, 10.5], "st": [{"t": "삼각김밥 하나로 저녁 때우는 중이에요", "ago": "방금", "f": "m1"}, {"t": "알바 마지막 날이에요. 아무한테도 말 안 했어요", "ago": "3일 전", "f": "m3"}]},
+  {"pid": "sh-11", "reg": "seohyeon", "name": "시범단지 산책길", "p": [14, -14], "st": [{"t": "이사 가기 전에 이 길 한 번 더 걷고 싶었어요", "ago": "어제", "f": "m1"}, {"t": "윗집 피아노 소리, 사실 좋아해요", "ago": "4일 전", "f": "m2"}]},
+  {"pid": "sh-12", "reg": "seohyeon", "name": "탄천 징검다리", "p": [-17, 14], "st": [{"t": "여기서 미안하다고 했어야 했는데", "ago": "6시간 전", "f": "m3"}]},
+  {"pid": "gn-13", "reg": "gangnam", "name": "강남스퀘어 하트 앞", "p": [5.0, -1.8], "st": [{"t": "소개팅 상대가 사진이랑 너무 달라요. 저도요", "ago": "방금", "f": "m1"}, {"t": "여기서 기다리는 거 오늘이 마지막이에요", "ago": "어제", "f": "m3"}, {"t": "연봉 협상 망했어요. 웃으면서 나왔어요", "ago": "2일 전", "f": "m2"}]},
+  {"pid": "gn-14", "reg": "gangnam", "name": "11번 출구 퇴근길", "p": [3.0, -9], "st": [{"t": "오늘도 야근. 그래도 내일은 금요일", "ago": "2시간 전", "f": "m1"}, {"t": "사표 가방에 넣고 다닌 지 일 년째", "ago": "어제", "f": "m3"}]},
+  {"pid": "gn-15", "reg": "gangnam", "name": "테헤란로 회사 앞", "p": [22, 3.6], "st": [{"t": "면접 붙었어요. 아직 아무한테도 말 못 했어요", "ago": "1시간 전", "f": "m1"}, {"t": "옆자리 동료가 제 아이디어로 칭찬받았어요", "ago": "3일 전", "f": "m2"}]},
+  {"pid": "gn-16", "reg": "gangnam", "name": "삼성타운 앞", "p": [-3.6, 40], "st": [{"t": "부모님은 제가 여기 다니는 줄 아세요", "ago": "어제", "f": "m3"}]},
+  {"pid": "gn-17", "reg": "gangnam", "name": "교보타워 앞", "p": [-3.6, -44], "st": [{"t": "서점에서 세 시간 있다가 아무것도 안 샀어요", "ago": "5일 전", "f": "m1"}]},
+  {"pid": "hg-18", "reg": "haenggung", "name": "신풍루 앞마당", "p": [-1.6, 1.4], "st": [{"t": "할머니랑 왔던 곳인데 이제 혼자 와요", "ago": "1시간 전", "f": "m3"}, {"t": "여기 야경 보여 주고 싶은 사람이 있어요", "ago": "어제", "f": "m1"}]},
+  {"pid": "hg-19", "reg": "haenggung", "name": "화홍문 물가", "p": [35.6, -52], "st": [{"t": "물소리 들으러 매주 와요. 아무도 몰라요", "ago": "2일 전", "f": "m1"}, {"t": "여기서 헤어졌는데 여기가 제일 좋아요", "ago": "1주 전", "f": "m3"}]},
+  {"pid": "hg-20", "reg": "haenggung", "name": "행궁동 벽화골목", "p": [-3.0, 13.5], "st": [{"t": "사진 찍어 주던 친구랑 연락이 끊겼어요", "ago": "3시간 전", "f": "m2"}, {"t": "카페 차리는 게 꿈이에요. 아직 회사 다녀요", "ago": "어제", "f": "m1"}]},
+  {"pid": "hg-21", "reg": "haenggung", "name": "장안문 성곽길", "p": [5.5, -57.4], "st": [{"t": "성곽 한 바퀴 돌면서 생각 정리했어요. 결론은 못 냈어요", "ago": "4일 전", "f": "m1"}]}
 ];
 spots.forEach(s => { s.n = s.st.length; });
 const orbMat = glow(0xffb45a, 5);
@@ -1270,13 +1270,14 @@ spots.forEach(makeSpot);
 // ---------- 서버(Supabase): 공개된 이야기 불러오기 · 두고 가기 · 공감 · 신고 ----------
 // 공개용(publishable) 키만 사용. GPS·원본 음성·닉네임은 보내지 않음. 장소는 고정 ID로만.
 const SB = 'https://ihloypqywygcrqxsrkzw.supabase.co', SBK = 'sb_publishable_8n_Xmdw7rsz_-D8SpPnWhg_LA65-q5t';
-const SERVER = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && !location.hash.includes('demo');   // Claude 미리보기에서는 예시 이야기로
-spots.forEach((s, i) => { s.pid = (s.reg === 'seohyeon' ? 'sh' : s.reg === 'gangnam' ? 'gn' : 'hg') + '-' + String(i + 1).padStart(2, '0'); });   // 장소 고정 ID
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const SERVER = !inFrame && location.protocol !== 'file:' && !location.hash.includes('demo');   // Claude 미리보기(다른 화면 안에 들어간 페이지)·#demo만 예시 이야기, 배포 주소는 서버
+// 장소 고정 ID(pid)는 위 장소 목록에 직접 적어 둠: 순서를 바꿔도 서버 이야기가 다른 장소에 붙지 않게
 const LS = {get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
 const sbH = extra => Object.assign({apikey: SBK}, extra || {});
 const audioURL = path => SB + '/storage/v1/object/public/voices/' + path;
 const agoTxt = iso => { const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000); return m < 10 ? '방금' : m < 60 ? Math.floor(m / 10) * 10 + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : m < 2880 ? '어제' : Math.floor(m / 1440) + '일 전'; };
-function setStories(s, list) { s.st = list; s.n = list.length; if (s.orb) { s.orb.visible = soStage === 'ready' && s.n > 0; s.hw = 0; } }
+function setStories(s, list) { s.st = list; s.n = list.length; if (s.el) s.el.setAttribute('aria-label', s.name + ', 이야기 ' + s.n + '개'); if (s.orb) { s.orb.visible = soStage === 'ready' && s.n > 0; s.hw = 0; } }
 async function loadStories() {
   if (!SERVER) return;
   spots.forEach(s => setStories(s, []));   // 예시 이야기는 지우고 실제 이야기만
@@ -1288,9 +1289,9 @@ async function loadStories() {
   } catch (e) { console.warn(e); toast('이야기를 못 불러왔어요', '잠시 뒤 다시 열어 주세요', 'err'); }
   const byPid = {}; spots.forEach(s => { byPid[s.pid] = s; });
   const seen = new Set();
-  rows.forEach(r => { const s = byPid[r.place_id]; if (!s) return; seen.add(r.audio_path); s.st.push({id: r.id, ago: agoTxt(r.visible_at), f: r.filter, sec: r.sec, url: audioURL(r.audio_path), likes: r.likes}); });
+  rows.forEach(r => { const s = byPid[r.place_id]; if (!s || s.reg !== r.region) return; seen.add(r.audio_path); s.st.push({id: r.id, ago: agoTxt(r.visible_at), f: r.filter, sec: r.sec, url: audioURL(r.audio_path), likes: r.likes}); });
   // 내가 두고 간 것 중 아직 공개 전인 것: 이 기기에서만 '공개 대기'로 보임(하루 지나면 지움)
-  const mine = (LS.get('mm-mine') || []).filter(m => Date.now() - m.at < 864e5 && !seen.has(m.path));
+  const mine = (Array.isArray(LS.get('mm-mine')) ? LS.get('mm-mine') : []).filter(m => Date.now() - m.at < 864e5 && !seen.has(m.path));
   LS.set('mm-mine', mine);
   mine.forEach(m => { const s = byPid[m.pid]; if (s) s.st.unshift({ago: '방금', f: m.f, sec: m.sec, url: audioURL(m.path), mine: true}); });
   spots.forEach(s => setStories(s, s.st));
@@ -1298,12 +1299,16 @@ async function loadStories() {
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 async function plantToServer(place, out, f) {
   if (out.blob.size > 2097152) throw new Error('too big');
-  const path = 'v3/' + uuid() + '.wav';
-  const up = await fetch(SB + '/storage/v1/object/voices/' + path, {method: 'POST', headers: sbH({'Content-Type': 'audio/wav', 'x-upsert': 'false'}), body: out.blob});
-  if (!up.ok) throw new Error('upload ' + up.status);
+  out.path = out.path || 'v3/' + uuid() + '.wav';   // 다시 시도해도 같은 파일 이름(고아 파일·중복 방지)
+  const path = out.path;
+  if (!out.uploaded) {
+    const up = await fetch(SB + '/storage/v1/object/voices/' + path, {method: 'POST', headers: sbH({'Content-Type': 'audio/wav', 'x-upsert': 'false'}), body: out.blob});
+    if (!up.ok && up.status !== 409) throw new Error('upload ' + up.status);   // 409 = 이미 올라가 있음
+    out.uploaded = true;
+  }
   const ins = await fetch(SB + '/rest/v1/stories', {method: 'POST', headers: sbH({'Content-Type': 'application/json', Prefer: 'return=minimal'}), body: JSON.stringify({region: place.reg, place_id: place.pid, filter: f, sec: Math.round(out.sec * 10) / 10, audio_path: path})});
-  if (!ins.ok) throw new Error('insert ' + ins.status);
-  const mine = LS.get('mm-mine') || []; mine.push({pid: place.pid, path, f, sec: out.sec, at: Date.now()}); LS.set('mm-mine', mine);
+  if (!ins.ok && ins.status !== 409) throw new Error('insert ' + ins.status);   // 409 = 이미 들어감(서버 unique)
+  const mine = Array.isArray(LS.get('mm-mine')) ? LS.get('mm-mine') : []; mine.push({pid: place.pid, path, f, sec: out.sec, at: Date.now()}); LS.set('mm-mine', mine);
   return path;
 }
 const rpc = (fn, sid) => fetch(SB + '/rest/v1/rpc/' + fn, {method: 'POST', headers: sbH({'Content-Type': 'application/json'}), body: JSON.stringify({sid})}).then(r => { if (!r.ok) throw new Error(fn + ' ' + r.status); });
@@ -1428,14 +1433,14 @@ function pick(i) {
 // 지도 화면의 큰 버튼: 평소엔 '심기', 핀을 고르면 '듣기'(멀면 남은 거리)
 function mainBtn() {
   if (soStage !== 'ready') return;
-  const sp = active >= 0 ? spots[active] : nearest(), d = distM(sp), far = d > HEAR;
-  const key = far ? 'far' + (d - HEAR) : 'near';
+  const sp = active >= 0 ? spots[active] : nearest(), d = sp ? distM(sp) : 0, far = false;   // 듣기는 어디서나
+  const key = 'near';
   if (bL.dataset.l !== key) { bL.dataset.l = key; bL.innerHTML = icSpk + '<span>듣기</span>' + (far ? `<small>${d - HEAR}m 더</small>` : ''); }
   if (bP.dataset.l !== 'rec') { bP.dataset.l = 'rec'; bP.innerHTML = icMic + '<span>두고 가기</span>'; }
   bP.disabled = false;
 }
 const icMic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-const nearest = () => spots.slice().sort((a, b) => distM(a) - distM(b))[0];
+const nearest = () => spots.filter(s => s.n > 0).sort((a, b) => distM(a) - distM(b))[0];
 let toastT = 0;
 // 토스트: 위쪽 떠 있는 캡슐. kind 'err'면 빨간 글씨, retry가 있으면 '다시 시도' 버튼
 function toast(a, b, kind, retry) {
@@ -1603,7 +1608,7 @@ function ready() {
   document.body.classList.remove('onb'); document.body.classList.add('map');
   bL.style.display = ''; delete bL.dataset.l; meEl.style.display = ''; rbs.classList.remove('off');
   listEl.hidden = false;
-  if (!document.getElementById('ctrl')) { const c = document.createElement('div'); c.id = 'ctrl'; document.getElementById('card').after(c); c.append(joyEl, document.querySelector('.acts')); } document.getElementById('cardT').textContent = `이 근처에 묻힌 목소리 ${spots.reduce((a, s) => a + s.n, 0)}개`; document.getElementById('cardS').textContent = '가까이 가야만 들려요';
+  if (!document.getElementById('ctrl')) { const c = document.createElement('div'); c.id = 'ctrl'; document.getElementById('card').after(c); c.append(joyEl, document.querySelector('.acts')); } document.getElementById('cardT').textContent = `이 근처에 묻힌 목소리 ${spots.reduce((a, s) => a + s.n, 0)}개`; document.getElementById('cardS').textContent = '어디서든 들을 수 있어요';
   soStage = 'ready'; mulGoal = 0.75; active = -1; delete bP.dataset.l; bP.disabled = false;
   spots.forEach(s => { s.orb.visible = s.n > 0; s.el.classList.remove('on'); }); joyEl.classList.remove('off');
   mainBtn(); renderList(true); homeLabel(); shout();
@@ -1621,7 +1626,7 @@ bL.addEventListener('click', () => {
   }
   if (soStage !== 'ready') return;
   const near = active >= 0 ? spots[active] : nearest();
-  if (distM(near) > HEAR) { say('아직 멀어요', `${distM(near) - HEAR}m 더 가까이 가야 들려요`); return; }
+  if (!near) { toast('아직 남겨진 이야기가 없어요', '처음으로 두고 가 보세요'); return; }
   openListen(spots.indexOf(near));
 });
 bP.addEventListener('click', () => {
@@ -1939,7 +1944,7 @@ const homeLabel = () => { typing++; l1.textContent = REGION[regOf(M.position.x)]
 const icSpk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg>';
 let listKey = '';
 function renderList(force) {
-  const top = spots.map((s, i) => ({s, i, d: distM(s)})).sort((a, b) => a.d - b.d).slice(0, 2);
+  const top = spots.map((s, i) => ({s, i, d: distM(s)})).filter(o => o.s.n > 0).sort((a, b) => a.d - b.d).slice(0, 2);
   const key = top.map(o => o.i + ':' + Math.round(o.d / 5) + ':' + (o.i === active)).join('|');
   if (!force && key === listKey) return; listKey = key;
   listEl.innerHTML = top.map(o => { const on = o.d <= HEAR; return `<li data-i="${o.i}" class="${o.i === active ? 'sel' : ''}"><span class="ic ${on ? 'on' : ''}">${icSpk}</span><span class="tx"><span class="t1">${o.s.name}</span><span class="t2">이야기 ${o.s.n}개 · ${o.d}m</span></span><span class="st ${on ? 'on' : ''}">${on ? '듣기 가능' : (o.d - HEAR) + 'm 더'}</span></li>`; }).join('');
@@ -2008,7 +2013,7 @@ let lsAudio = null;
 function voicePlay(text, onEnd) {
   const st = lsStory();
   if (st.url) {   // 실제로 녹음해 두고 간 목소리(이미 휴대폰에서 변조된 소리)
-    lsAudio = new Audio(st.url); lsAudio.onended = onEnd; const fail = () => { toast('재생할 수 없어요', '다른 이야기를 들어 보세요', 'err'); onEnd(); }; lsAudio.onerror = fail;
+    lsAudio = new Audio(st.url); lsAudio.onended = onEnd; const a = lsAudio, fail = e => { if ((e && e.name === 'AbortError') || lsAudio !== a) return; toast('재생할 수 없어요', '다른 이야기를 들어 보세요', 'err'); onEnd(); }; lsAudio.onerror = fail;   // 멈춤·다음으로 끊긴 건 오류 아님
     lsAudio.play().catch(fail); return;
   }
   if ('speechSynthesis' in window && koVoice()) {
@@ -2044,13 +2049,13 @@ document.getElementById('lsPlay').addEventListener('click', () => {
   lsPlaying = true; lsT0 = performance.now(); shout();
   const end = () => { if (!lsPlaying) return; lsStop(); lsDraw(lsDur); };
   voicePlay(lsText(), end);
-  lsTimer = setInterval(() => { const t = Math.min(lsDur, lsAudio && !isNaN(lsAudio.currentTime) ? lsAudio.currentTime : (performance.now() - lsT0) / 1000); lsDraw(t); if (t >= lsDur + 4) end(); }, 60);
+  lsTimer = setInterval(() => { const t = Math.min(lsDur, lsAudio && !isNaN(lsAudio.currentTime) ? lsAudio.currentTime : (performance.now() - lsT0) / 1000); lsDraw(t); if ((performance.now() - lsT0) / 1000 >= lsDur + 4) end(); }, 60);   // 소리가 멈춰도 결국 끝나게
   lsDraw(0);
 });
 document.getElementById('lsPrev').addEventListener('click', () => { if (lsIdx > 0) { lsIdx--; lsStop(); lsRender(); } });
 document.getElementById('lsNext').addEventListener('click', () => { if (lsIdx < spots[lsSpot].n - 1) { lsIdx++; lsStop(); lsRender(); } });
 // 공감·신고: 이 기기에서는 이야기마다 한 번만
-function lsMarks() { const st = lsStory(), liked = (LS.get('mm-liked') || []).includes(st.id), rep = (LS.get('mm-rep') || []).includes(st.id);
+function lsMarks() { const st = lsStory(), liked = (Array.isArray(LS.get('mm-liked')) ? LS.get('mm-liked') : []).includes(st.id), rep = (Array.isArray(LS.get('mm-rep')) ? LS.get('mm-rep') : []).includes(st.id);
   const lk = document.getElementById('lsLike'), rp = document.getElementById('lsReport');
   lk.classList.toggle('on', liked); lk.querySelector('span').textContent = liked ? '공감했어요' : '공감'; lk.disabled = liked || !!st.mine;
   rp.disabled = rep || !!st.mine; rp.querySelector('span').textContent = rep ? '신고했어요' : '신고'; }
@@ -2058,14 +2063,14 @@ document.getElementById('lsLike').addEventListener('click', async e => {
   const b = e.currentTarget, st = lsStory(); if (b.disabled) return;
   b.classList.add('on'); b.querySelector('span').textContent = '공감했어요'; b.disabled = true;
   if (!st.id) return;
-  try { await rpc('like_story', st.id); const l = LS.get('mm-liked') || []; l.push(st.id); LS.set('mm-liked', l); }
+  try { await rpc('like_story', st.id); const l = Array.isArray(LS.get('mm-liked')) ? LS.get('mm-liked') : []; l.push(st.id); LS.set('mm-liked', l); }
   catch (err) { b.classList.remove('on'); b.querySelector('span').textContent = '공감'; b.disabled = false; toast('공감을 못 보냈어요', '잠시 뒤 다시 눌러 주세요', 'err'); }
 });
 document.getElementById('lsReport').addEventListener('click', async e => {
   const b = e.currentTarget, st = lsStory(); if (b.disabled) return;
   b.querySelector('span').textContent = '신고했어요'; b.disabled = true;
   if (!st.id) return;
-  try { await rpc('report_story', st.id); const l = LS.get('mm-rep') || []; l.push(st.id); LS.set('mm-rep', l); }
+  try { await rpc('report_story', st.id); const l = Array.isArray(LS.get('mm-rep')) ? LS.get('mm-rep') : []; l.push(st.id); LS.set('mm-rep', l); }
   catch (err) { b.querySelector('span').textContent = '신고'; b.disabled = false; toast('신고를 못 보냈어요', '잠시 뒤 다시 눌러 주세요', 'err'); }
 });
 // ---------- 녹음 → 휴대폰 안에서 강한 변조 → 변조된 소리만 남김 ----------
@@ -2091,7 +2096,9 @@ function rcStop() {
 }
 function openRec() {
   rcStop(); rcSess++; rcBusy = false; rcSec = 0; rcRaw = null; rcOut = null; showSheet('rec'); chipsRender(); rcDraw();
-  const np = nearest(); document.getElementById('rcPlace').textContent = np && distM(np) <= 60 ? np.name : REGION[regOf(M.position.x)].name;
+  const np = nearest(); let label = np && distM(np) <= 60 ? np.name : REGION[regOf(M.position.x)].name;
+  if (SERVER) { let best = null, bd = 1e9; spots.forEach(p => { if (p.reg !== 'seohyeon') return; const d = Math.hypot(gX(p) - M.position.x, p.p[1] - M.position.z); if (d < bd) { bd = d; best = p; } }); if (regOf(M.position.x) === 'seohyeon' && best) label = best.name; }   // 실제로 저장될 장소 이름
+  document.getElementById('rcPlace').textContent = label;
 }
 document.getElementById('rcBtn').addEventListener('click', async () => {
   if (rcOn) { rcStop(); return; }
@@ -2114,7 +2121,7 @@ document.getElementById('rcBtn').addEventListener('click', async () => {
 async function rcMake(play, sess = rcSess) {
   rcBusy = true; rcOut = null; rcDraw();
   try { const out = await monkeyize(rcRaw, FX[rcF]); if (sess !== rcSess) return; rcOut = out; rcSec = Math.round(rcOut.sec); rcBusy = false; rcDraw(); if (play) rcPreview(); }
-  catch (e) { console.warn(e); if (sess !== rcSess) return; rcBusy = false; rcDraw('이 소리는 읽을 수 없어요 · 다시 녹음해 주세요'); }
+  catch (e) { console.warn(e); if (sess !== rcSess) return; rcBusy = false; rcDraw(e.message === 'too long' ? '원숭이 목소리로 바꾸면 30초가 넘어요 · 조금 짧게 녹음해 주세요' : '이 소리는 읽을 수 없어요 · 다시 녹음해 주세요'); }
 }
 async function monkeyize(blob, fx) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2157,17 +2164,18 @@ document.getElementById('rcPlant').addEventListener('click', async () => {
     if (regOf(mx) !== 'seohyeon') { toast('지금은 서현역에서만 두고 갈 수 있어요', '강남역·행궁동은 들을 수만 있어요', 'err'); return; }
     let place = null, bd = 1e9; spots.forEach(p => { if (p.reg !== 'seohyeon') return; const d = Math.hypot(gX(p) - mx, p.p[1] - mz); if (d < bd) { bd = d; place = p; } });
     const out = rcOut, f = rcF, btn = document.getElementById('rcPlant');
-    planting = true; btn.disabled = true; btn.textContent = '올리는 중…';
     const go = async () => {
+      if (planting || out.done) return; planting = true;
+      if (rcOut === out) { btn.disabled = true; btn.textContent = '올리는 중…'; }
       try {
-        const path = await plantToServer(place, out, f);
+        const path = await plantToServer(place, out, f); out.done = true;
         place.st.unshift({ago: '방금', f, sec: out.sec, url: audioURL(path), mine: true}); setStories(place, place.st);
-        rcRaw = null; rcOut = null; rcPrev && rcPrev.pause(); rcPrev = null;
-        closeSheet(); toast('두고 갔어요', '5~30분 뒤 다른 사람에게 보여요'); shout();
+        if (rcOut === out) { rcRaw = null; rcOut = null; rcPrev && rcPrev.pause(); rcPrev = null; if (sheetOn && sheet.classList.contains('rc')) closeSheet(); }   // 그사이 새 녹음을 시작했으면 건드리지 않음
+        toast('두고 갔어요', '5~30분 뒤 다른 사람에게 보여요'); shout();
       } catch (e) {
         console.warn(e);
         toast(e.message === 'too big' ? '너무 길어요' : '못 올렸어요', e.message === 'too big' ? '조금 짧게 다시 녹음해 주세요' : '인터넷 연결을 확인해 주세요. 녹음은 그대로 있어요', 'err', e.message === 'too big' ? null : go);
-      } finally { planting = false; btn.textContent = '두고 가기'; rcDraw(); }
+      } finally { planting = false; btn.textContent = '두고 가기'; if (sheetOn) rcDraw(); }
     };
     return go();
   }
