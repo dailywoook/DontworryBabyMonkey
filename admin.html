@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070f2a">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ihloypqywygcrqxsrkzw.supabase.co; media-src https://ihloypqywygcrqxsrkzw.supabase.co; form-action 'none'; base-uri 'none'">
+<title>말못숭 관리자</title>
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070f2a;--ink:#e9eeff;--mute:#a9b8e2;--line:rgba(169,184,226,.32);--amber:#ffb45a;--red:#ff8a80}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'IBM Plex Sans KR',system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+main{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{font-weight:300;font-size:24px;margin:0}
+h1::before{content:'> ';color:var(--amber)}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.go{border-color:var(--amber);color:var(--amber)}
+.del{color:var(--red)}
+label{display:block;color:var(--mute);font-size:14px;margin-bottom:16px}
+input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+form button{width:100%;height:52px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+nav button{padding:0 4px;font-size:14px}
+nav button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#msg{min-height:24px;margin:0 0 12px;color:var(--mute);font-size:14px}
+#msg.err{color:var(--red)}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:16px 0}
+.t{display:flex;justify-content:space-between;gap:12px}
+.s{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.b{display:flex;flex-wrap:wrap;gap:8px}
+.st{color:var(--amber);font-size:14px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header><h1>말못숭 관리자</h1><button id="out" hidden>로그아웃</button></header>
+<p id="msg" role="status" aria-live="polite"></p>
+<form id="login" hidden>
+  <label>이메일<input id="em" type="email" autocomplete="username" required></label>
+  <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="go" id="in">로그인</button>
+</form>
+<section id="app" hidden>
+  <nav aria-label="이야기 거르기"></nav>
+  <ul id="list"></ul>
+  <button id="more" hidden>더 보기</button>
+</section>
+</main>
+<script>
+const SB = 'https://ihloypqywygcrqxsrkzw.supabase.co', KEY = 'sb_publishable_8n_Xmdw7rsz_-D8SpPnWhg_LA65-q5t';   // 공개용 키. 관리자 권한은 로그인한 계정을 서버가 확인함
+const NAMES = {"sh-01": "탄천 산책로 벤치", "sh-02": "시계탑 아래", "sh-03": "서현역 AK플라자 앞", "sh-04": "골목 놀이터", "sh-05": "로데오거리 입구", "sh-06": "중앙공원 호숫가", "sh-07": "분당구청 앞", "sh-08": "서현역 2번 출구", "sh-09": "버스 정류장", "sh-10": "편의점 앞 의자", "sh-11": "시범단지 산책길", "sh-12": "탄천 징검다리", "gn-13": "강남스퀘어 하트 앞", "gn-14": "11번 출구 퇴근길", "gn-15": "테헤란로 회사 앞", "gn-16": "삼성타운 앞", "gn-17": "교보타워 앞", "hg-18": "신풍루 앞마당", "hg-19": "화홍문 물가", "hg-20": "행궁동 벽화골목", "hg-21": "장안문 성곽길"};
+const REGION = {seohyeon: '서현역', gangnam: '강남역', haenggung: '행궁동'}, PAGE = 50;
+const $ = id => document.getElementById(id), msg = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
+let S = null, rows = [], tab = 'all', audio = null, playing = null, end = false;
+try { S = JSON.parse(sessionStorage.getItem('mm-admin')); } catch {}
+const keep = s => { S = s; try { s ? sessionStorage.setItem('mm-admin', JSON.stringify(s)) : sessionStorage.removeItem('mm-admin'); } catch {} };
+async function auth(grant, body) {
+  const r = await fetch(`${SB}/auth/v1/token?grant_type=${grant}`, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw Object.assign(new Error('auth'), {status: r.status});
+  const d = await r.json(); keep({a: d.access_token, r: d.refresh_token, x: Date.now() + d.expires_in * 1000});
+}
+let refreshing = null;
+async function api(path, o = {}) {
+  if (!S) throw Object.assign(new Error('auth'), {status: 401});
+  if (Date.now() > S.x - 60000) await (refreshing ||= auth('refresh_token', {refresh_token: S.r}).finally(() => { refreshing = null; }));
+  const r = await fetch(SB + path, {...o, headers: {apikey: KEY, Authorization: 'Bearer ' + S.a, 'Content-Type': 'application/json', ...o.headers}});
+  if (!r.ok) throw Object.assign(new Error('api'), {status: r.status});
+  return r.status === 204 ? null : r.json();
+}
+function show(on) { $('login').hidden = on; $('app').hidden = $('out').hidden = !on; }
+function fail(e) {
+  if (e.message === 'auth' && [400, 401, 403].includes(e.status) || e.status === 401) { keep(null); show(false); msg('로그인이 끝났어요. 다시 로그인해 주세요', true); }
+  else if (e.message === 'file') msg('음성 파일을 지우지 못해 기록은 남겨 두고 숨겼어요. 다시 삭제해 주세요', true);
+  else msg('처리하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요', true);
+}
+async function start() {
+  msg('불러오는 중');
+  try {
+    if (await api('/rest/v1/rpc/is_admin', {method: 'POST', body: '{}'}) !== true) { keep(null); show(false); msg('관리자로 등록되지 않은 계정이에요', true); return; }
+    show(true); await load(true);
+  } catch (e) { if (!S) show(false); fail(e); if (S) show(true); }
+}
+async function load(fresh) {
+  const k = tab, last = fresh ? null : rows.at(-1), cur = last ? `&created_at=lt.${encodeURIComponent(last.created_at)}` : '';
+  const got = await api(`/rest/v1/stories?select=id,created_at,visible_at,region,place_id,filter,sec,audio_path,likes,reports,hidden&order=created_at.desc&limit=${PAGE}${cur}${TABS[k][2]()}`);
+  if (k !== tab) return;   // 그사이 다른 탭을 누름
+  if (fresh) rows = [];
+  rows.push(...got); end = got.length < PAGE; msg(''); draw();
+}
+const waiting = r => new Date(r.visible_at) > Date.now();
+const TABS = {all: ['전체', () => true, () => ''], wait: ['대기', r => !r.hidden && waiting(r), () => '&hidden=is.false&visible_at=gt.' + encodeURIComponent(new Date().toISOString())], rep: ['신고', r => r.reports > 0, () => '&reports=gt.0'], hid: ['숨김', r => r.hidden, () => '&hidden=is.true']};   // 거르기는 서버에서(오래된 신고도 빠지지 않게)
+const time = t => new Date(t).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function draw() {
+  const nav = document.querySelector('nav'); nav.replaceChildren(...Object.entries(TABS).map(([k, [n]]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { stop(); tab = k; rows = []; end = true; draw(); msg('불러오는 중'); load(true).catch(fail); }; return b; }));
+  const L = rows.filter(TABS[tab][1]);
+  $('list').replaceChildren(...(L.length ? L.map(item) : [el('li', 's', $('msg').textContent === '불러오는 중' ? '' : '해당하는 이야기가 없어요')])); $('more').hidden = end;
+}
+function item(r) {
+  const li = el('li'), t = el('div', 't'), b = el('div', 'b');
+  t.append(el('span', '', `${REGION[r.region] || r.region} / ${NAMES[r.place_id] || r.place_id}`), el('span', 'st', r.hidden ? '숨김' : waiting(r) ? time(r.visible_at) + ' 공개' : '공개 중'));
+  const btn = (n, c, fn) => { const x = el('button', c, n); x.onclick = () => fn(x); b.append(x); return x; };
+  btn(playing === r.id ? '정지' : '듣기', '', () => play(r));
+  if (!r.hidden && waiting(r)) btn('지금 공개', 'go', x => act(x, () => patch(r, {visible_at: new Date(Date.now() - 1000).toISOString()}), '공개했어요'));
+  if (r.hidden) btn('다시 보이기', 'go', x => act(x, () => patch(r, {hidden: false, reports: 0}), '다시 보이게 했어요. 신고 수는 0으로 돌렸어요'));
+  else btn('숨기기', '', x => act(x, () => patch(r, {hidden: true}), '숨겼어요'));
+  btn('삭제', 'del', x => {
+    if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = '정말 삭제'; setTimeout(() => { if (x.isConnected && !x.disabled) { delete x.dataset.sure; x.textContent = '삭제'; } }, 4000); return; }
+    act(x, () => remove(r), '삭제했어요');
+  });
+  li.append(t, el('p', 's', `${time(r.created_at)} · 원숭이 ${r.filter.slice(1)} · ${Math.round(r.sec)}초 · 공감 ${r.likes} · 신고 ${r.reports}`), b); return li;
+}
+async function act(x, fn, done) {
+  x.closest('.b').querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try { await fn(); draw(); msg(done); } catch (e) { draw(); fail(e); }
+}
+async function patch(r, v) {
+  const d = await api(`/rest/v1/stories?id=eq.${r.id}`, {method: 'PATCH', headers: {Prefer: 'return=representation'}, body: JSON.stringify(v)});
+  if (!d.length) throw new Error('none'); Object.assign(r, d[0]);
+}
+async function remove(r) {   // 먼저 숨겨서 바로 안 들리게 하고, 음성 파일 → 기록 순으로 지움(중간에 끊겨도 다시 지울 수 있게)
+  if (playing === r.id) stop();
+  if (!r.hidden) await patch(r, {hidden: true});
+  const gone = await api('/storage/v1/object/voices', {method: 'DELETE', body: JSON.stringify({prefixes: [r.audio_path]})});
+  if (!gone.length) {   // 지운 파일이 없다고 하면, 원래 없던 것인지 확인하고 아직 있으면 기록을 남겨 둠
+    const f = r.audio_path.slice(3), left = await api('/storage/v1/object/list/voices', {method: 'POST', body: JSON.stringify({prefix: 'v3', search: f, limit: 5})});
+    if (left.some(o => o.name === f)) throw new Error('file');
+  }
+  const d = await api(`/rest/v1/stories?id=eq.${r.id}`, {method: 'DELETE', headers: {Prefer: 'return=representation'}});
+  if (!d.length) throw new Error('none'); rows = rows.filter(q => q !== r);
+}
+function stop() { if (audio) { audio.pause(); audio = null; } playing = null; }
+function play(r) {
+  const same = playing === r.id; stop(); if (same) return draw();
+  const a = audio = new Audio(`${SB}/storage/v1/object/public/voices/${r.audio_path}`); playing = r.id; draw();
+  a.onended = () => { if (audio === a) { stop(); draw(); } };
+  const bad = () => { if (audio === a) { stop(); draw(); msg('음성 파일을 재생하지 못했어요', true); } }; a.onerror = bad; a.play().catch(bad);
+}
+$('login').addEventListener('submit', async e => {
+  e.preventDefault(); $('in').disabled = true; msg('로그인하는 중');
+  try { await auth('password', {email: $('em').value.trim(), password: $('pw').value}); $('pw').value = ''; await start(); }
+  catch (er) { msg(er.status === 400 ? '이메일이나 비밀번호가 맞지 않아요' : er.status === 429 ? '너무 여러 번 시도했어요. 잠시 뒤에 다시 해 주세요' : '로그인하지 못했어요. 인터넷 연결을 확인해 주세요', true); }
+  $('in').disabled = false;
+});
+$('more').onclick = async e => { e.target.disabled = true; try { await load(); } catch (er) { fail(er); } e.target.disabled = false; };
+$('out').onclick = async () => { stop(); try { await fetch(SB + '/auth/v1/logout?scope=local', {method: 'POST', headers: {apikey: KEY, Authorization: 'Bearer ' + S.a}}); } catch {} keep(null); rows = []; $('list').replaceChildren(); show(false); msg('로그아웃했어요'); };
+if (S) start(); else show(false);
+</script>
+</body>
+</html>
