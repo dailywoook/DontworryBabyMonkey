@@ -709,6 +709,7 @@ function buildTrees() {
     const field = Math.abs(gx) > 52 ? R() < 0.82 : R() < 0.14;
     if (field) { meadow(x, z); continue; }
     if (R() < 0.12) continue;
+    if (R() < 0.25) { if (R() < 0.6) meadow(x, z); continue; }   // 나무 25% 덜어 냄: 빈자리는 풀밭이나 맨땅
     const p = pal[R() < 0.22 ? 3 : Math.floor(R() * 5) % 5 === 3 ? 0 : Math.floor(R() * 5) % 5];
     const th = rr(0.35, 0.7), cy = th + rad * 0.85, k = far ? 3 : 5 + Math.floor(R() * 5);
     trunks.push(new THREE.Matrix4().compose(new THREE.Vector3(x, th / 2, z), new THREE.Quaternion(), new THREE.Vector3(0.14, th, 0.14)));
