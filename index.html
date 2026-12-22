@@ -1280,7 +1280,7 @@ const agoTxt = iso => { const m = Math.max(0, (Date.now() - new Date(iso).getTim
 function setStories(s, list) { s.st = list; s.n = list.length; if (s.el) s.el.setAttribute('aria-label', s.name + ', 이야기 ' + s.n + '개'); if (s.orb) { s.orb.visible = soStage === 'ready' && s.n > 0; s.hw = 0; } }
 async function loadStories() {
   if (!SERVER) return;
-  spots.forEach(s => setStories(s, []));   // 예시 이야기는 지우고 실제 이야기만
+  spots.forEach(s => { s.ex = s.ex || s.st.slice(0, 2).map(x => ({...x, ago: '예시', ex: true})); setStories(s, []); });
   let rows = [];
   try {
     const r = await fetch(SB + '/rest/v1/stories?select=id,visible_at,region,place_id,filter,sec,audio_path,likes&order=visible_at.desc&limit=500', {headers: sbH()});
@@ -1294,7 +1294,7 @@ async function loadStories() {
   const mine = (Array.isArray(LS.get('mm-mine')) ? LS.get('mm-mine') : []).filter(m => Date.now() - m.at < 864e5 && !seen.has(m.path));
   LS.set('mm-mine', mine);
   mine.forEach(m => { const s = byPid[m.pid]; if (s) s.st.unshift({ago: '방금', f: m.f, sec: m.sec, url: audioURL(m.path), mine: true}); });
-  spots.forEach(s => setStories(s, s.st));
+  spots.forEach(s => setStories(s, s.st.length ? s.st : s.ex));   // 실제 이야기가 없는 장소에만 '예시' 테이프. 진짜가 생기면 사라짐
 }
 const uuid = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map((v, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + v.toString(16).padStart(2, '0')).join('');   // 오래된 폰도 서버가 받는 36자 형식으로
 async function plantToServer(place, out, f) {
@@ -1541,7 +1541,7 @@ function splitX(geo) {                    // 미러로 합쳐진 양쪽 다리�
 const keyL = new THREE.DirectionalLight(0xffe4c4, 1.2), rimL = new THREE.DirectionalLight(0x9fb8ff, 1.0);
 keyL.target = M; rimL.target = M; scene.add(keyL, rimL);
 M.scale.setScalar(0.55);
-{ const halo = M.userData.halo = new THREE.Mesh(new THREE.CircleGeometry(2.3, 40), new THREE.MeshBasicMaterial({color: 0xffc27a, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending})); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.16; M.add(halo);   // 인도 위로(묻혀서 잘린 얼룩처럼 보이던 문제)
+{ const halo = M.userData.halo = new THREE.Mesh(new THREE.CircleGeometry(2.3, 40), new THREE.MeshBasicMaterial({color: 0xffc27a, transparent: true, opacity: 0.22, depthWrite: false, fog: false, blending: THREE.AdditiveBlending})); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.17 / M.scale.y; M.add(halo);   // 인도 위로(묻혀서 잘린 얼룩처럼 보이던 문제)
   const lamp = new THREE.PointLight(0xffc68a, 7, 7, 1.6); lamp.position.set(0, 4.5, 2.5); M.add(lamp); }
 // 확성기 소리 고리
 const shoutRings = [].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 6, 32), glow(0xffd23f, 2.2)); m.visible = false; scene.add(m); return m; });
@@ -1740,6 +1740,13 @@ function tryMove(nx, nz) {
   if (f) { nudge(f); return false; }
   M.position.x = nx; M.position.z = nz; return true;
 }
+// 발밑 높이: 보도 위면 보도 두께만큼 올라섬(찻길·땅은 0)
+function groundY(x, z) {
+  const r = regOf(x), ax = Math.abs(x - OFF[r]), az = Math.abs(z - 6), hasV = r !== 'haenggung' || z > 4.3;
+  if (az < 1.7 || (hasV && ax < 2)) return 0;
+  return az < 4.8 || (hasV && ax < 4.95) ? SW_H + 0.03 : 0;
+}
+let footY = 0;
 function stepMonkey(t, dt) {
   if (!M.visible) return;
   const u = MU;
@@ -1784,7 +1791,8 @@ function stepMonkey(t, dt) {
   // 눈 깜빡임: 3~5초마다 0.16초
   if (t > blinkAt) { blinkT = t; blinkAt = t + 2.6 + Math.random() * 2.4; if (Math.random() < 0.2) blinkAt = t + 0.3; }
   const bq = (t - blinkT) / 0.16; u.eyes.scale.y = bq >= 0 && bq < 1 ? Math.max(0.08, 1 - Math.sin(bq * Math.PI)) : 1;
-  u.body.position.y = 0.1 + (step ? Math.abs(Math.sin(t * fq)) * (walking ? 0.18 : 0.12) : (still ? 0 : Math.sin(t * 2.2) * 0.05));
+  footY += (groundY(M.position.x, M.position.z) - footY) * Math.min(1, dt * 14);
+  u.body.position.y = 0.1 + footY / M.scale.y + (step ? Math.abs(Math.sin(t * fq)) * (walking ? 0.18 : 0.12) : (still ? 0 : Math.sin(t * 2.2) * 0.05));
   u.tail.rotation.z = 0;   // 꼬리는 몸통 안에서 이어져 있어 흔들면 떨어져 보임 — 고정
   u.head.rotation.z = step ? 0 : Math.sin(t * 1.3) * 0.06;
   if (t - bumpT < 0.3) u.body.position.x = Math.sin((t - bumpT) * 60) * 0.06 * (1 - (t - bumpT) / 0.3); else u.body.position.x = 0;   // 부딪힘 흔들림
@@ -1850,7 +1858,7 @@ function stepOcc(dt) {
 function frame() {
   const t = clock.getElapsedTime(), rawDt = t - lastT, dt = Math.min(Math.max(rawDt, 0), 0.05); lastT = t;
   mark.visible = !!mGoal && (soStage === 'pick' || soStage === 'ready');
-  if (mark.visible) { mark.position.set(mGoal.x, 0.08, mGoal.z); mark.scale.setScalar(1 + (still ? 0 : Math.sin(t * 6) * 0.12)); }
+  if (mark.visible) { mark.position.set(mGoal.x, 0.17, mGoal.z); mark.scale.setScalar(1 + (still ? 0 : Math.sin(t * 6) * 0.12)); }
   stepMonkey(t, dt);
   if (pts.size < 2 && (Math.abs(velX) + Math.abs(velY) > 0.05 || Math.abs(velA) > 0.0005)) {   // 관성
     const f = Math.pow(0.9, dt * 60); panBy(velX * dt * 60, velY * dt * 60); rotBy(velA * dt * 60); velX *= f; velY *= f; velA *= f;
@@ -1956,7 +1964,7 @@ listEl.addEventListener('click', e => { const li = e.target.closest('li'); if (l
 const fmtD = d => d < 1000 ? d + 'm' : (d / 1000).toFixed(1) + 'km';
 setInterval(() => {
   if (!listEl.hidden) renderList(true); mainBtn();
-  spots.forEach(s => { const t = '이야기 ' + s.n; if (s.el.textContent !== t) { s.el.textContent = t; s.hw = 0; } });   // 핀 캡슐: 남은 거리
+  spots.forEach(s => { const t = s.st[0] && s.st[0].ex ? '예시 이야기' : '이야기 ' + s.n; if (s.el.textContent !== t) { s.el.textContent = t; s.hw = 0; } });   // 핀 캡슐: 남은 거리
 }, 300);
 
 
@@ -1997,17 +2005,13 @@ function lsDraw(sec) {
   const p = document.getElementById('lsPlay'); p.innerHTML = lsPlaying ? icPause : icPlay; p.setAttribute('aria-label', lsPlaying ? '일시정지' : '재생');
 }
 function lsStop() { lsPlaying = false; clearInterval(lsTimer); voiceStop(); }
-// ---------- 소리: 한국어 음성(가능하면) + 원숭이 변조, 안 되면 '우끼' 웅얼거림 ----------
-let lsDur = 19, AC = null, babT = [];
+// ---------- 소리 ----------
+let lsDur = 19;
 const lsStory = () => spots[lsSpot].st[lsIdx], lsText = () => lsStory().t;
 const lsLen = t => Math.min(19, Math.max(3, [...t.replace(/\s/g, '')].length * 0.2 + 1.2));
 const lsDurOf = st => st.sec || lsLen(st.t);
-function koVoice() { const v = speechSynthesis.getVoices(); return v.find(x => /^ko/i.test(x.lang)); }
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 function voiceStop() {
   if (lsAudio) { lsAudio.onended = lsAudio.onerror = null; lsAudio.pause(); lsAudio = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  babT.forEach(clearTimeout); babT = [];
 }
 let lsAudio = null;
 function voicePlay(text, onEnd) {
@@ -2016,29 +2020,94 @@ function voicePlay(text, onEnd) {
     lsAudio = new Audio(st.url); lsAudio.onended = onEnd; const a = lsAudio, fail = e => { if ((e && e.name === 'AbortError') || lsAudio !== a) return; toast('재생할 수 없어요', '다른 이야기를 들어 보세요', 'err'); onEnd(); }; lsAudio.onerror = fail;   // 멈춤·다음으로 끊긴 건 오류 아님
     lsAudio.play().catch(fail); return;
   }
-  if ('speechSynthesis' in window && koVoice()) {
-    const u = new SpeechSynthesisUtterance(text); u.voice = koVoice(); u.lang = 'ko-KR'; const f = lsStory().f; u.pitch = f === 'm3' ? 0.5 : f === 'm2' ? 2.0 : 1.6; u.rate = f === 'm3' ? 0.92 : f === 'm2' ? 1.12 : 1.04;
-    const t0 = performance.now();
-    // 음성이 바로 끝나 버리면(엔진 실패) 정해진 길이만큼 화면만 재생
-    // 음성 엔진이 소리를 못 내면(바로 끝남·시작 안 함) 웅얼거림으로 대신
-    let fell = false; const fall = () => { if (fell) return; fell = true; speechSynthesis.cancel(); babble(text, onEnd); };
-    u.onend = u.onerror = () => { if (fell) return; const el = (performance.now() - t0) / 1000; if (el < lsDur * 0.4) fall(); else onEnd(); };
-    babT.push(setTimeout(() => { if (!speechSynthesis.speaking) fall(); }, 900));
-    speechSynthesis.speak(u); return;
-  }
-  babble(text, onEnd);
+  // 예시 이야기: 글자 수에 맞춘 옹알이
+  const key = st.f + lsDur + text;
+  if (!babURL.has(key)) babURL.set(key, URL.createObjectURL(pcmWav(babbleText(text, lsDur, BASE[st.f] || 380))));
+  lsAudio = new Audio(babURL.get(key)); lsAudio.onended = lsAudio.onerror = onEnd; const b = lsAudio; lsAudio.play().catch(() => { if (lsAudio === b) onEnd(); });
 }
-function babble(text, onEnd) {
-  // 웅얼거림: 글자마다 짧은 사각파 음절
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { setTimeout(onEnd, lsDur * 1000); return; }
-  const syl = [...text.replace(/\s/g, '')], step = (lsDur - 0.6) / syl.length;
-  syl.forEach((c, i) => babT.push(setTimeout(() => {
-    const fm = lsStory().f, base = fm === 'm3' ? 170 : fm === 'm2' ? 520 : 380, o = AC.createOscillator(), g = AC.createGain(), f = base + (c.charCodeAt(0) % 9) * base * 0.1, t = AC.currentTime;
-    o.type = 'square'; o.frequency.setValueAtTime(f * 1.25, t); o.frequency.exponentialRampToValueAtTime(f, t + step * 0.7);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + step * 0.8);
-    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + step);
-  }, i * step * 1000)));
-  babT.push(setTimeout(onEnd, lsDur * 1000));
+const babURL = new Map(), BASE = {m1: 360, m2: 430, m3: 390};
+// ---------- 귀여운 원숭이 목소리: 말한 사람의 높이를 재서 아이 같은 높이로 맞춤 / 옹알이는 소리를 새로 만듦 ----------
+const VSR = 22050;
+// 목소리 높이(Hz)와 세기를 20ms마다 잼
+function voiceTrack(x) {
+  const D = 4, sr = VSR / D, n = Math.floor(x.length / D), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) y[i] = (x[i * D] + x[i * D + 1] + x[i * D + 2] + x[i * D + 3]) / 4;
+  const W = Math.round(sr * 0.04), H = Math.round(sr * 0.02), lo = Math.floor(sr / 420), hi = Math.ceil(sr / 75), f0 = [], amp = [];
+  for (let s = 0; s + W + hi < n; s += H) {
+    let e = 0; for (let i = 0; i < W; i++) e += y[s + i] * y[s + i];
+    const rms = Math.sqrt(e / W); amp.push(rms); let best = 0, bl = 0; const r = new Float32Array(hi + 2);
+    if (rms > 0.004) for (let L = lo; L <= hi; L++) { let c = 0, e2 = 0; for (let i = 0; i < W; i++) { c += y[s + i] * y[s + i + L]; e2 += y[s + i + L] * y[s + i + L]; } r[L] = c / Math.sqrt(e * e2 + 1e-9); if (r[L] > best) best = r[L]; }
+    if (best > 0.55) for (let L = lo + 1; L < hi; L++) if (r[L] > best * 0.9 && r[L] >= r[L - 1] && r[L] >= r[L + 1]) { bl = L; break; }
+    f0.push(bl ? sr / bl : 0);
+  }
+  return {f0, amp, hop: H * D / VSR};
+}
+const median = a => { const b = a.slice().sort((p, q) => p - q); return b.length ? b[b.length >> 1] : 0; };
+// 높이는 그대로 두고 길이만 늘림(WSOLA)
+function stretch(x, S) {
+  const N = 1024, H = N / 2, SK = 256, m = Math.floor(x.length * S), out = new Float32Array(m + N), win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  let prev = 0;
+  for (let k = 0, o = 0; o < m; k++, o += H) {
+    const want = Math.round(o / S); let p = Math.min(want, Math.max(0, x.length - N));
+    if (k) { const ref = prev + H; let bc = -1e9, bp = p;
+      for (let d = -SK; d <= SK; d += 4) { const q = want + d; if (q < 0 || q + N > x.length || ref + H > x.length) continue; let c = 0, e = 1e-6; for (let i = 0; i < H; i += 4) { c += x[ref + i] * x[q + i]; e += x[q + i] * x[q + i]; } c /= Math.sqrt(e); if (c > bc) { bc = c; bp = q; } }
+      p = bp; }
+    for (let i = 0; i < N && p + i < x.length; i++) out[o + i] += x[p + i] * win[i];
+    prev = p;
+  }
+  return out.subarray(0, m);
+}
+function lowpass(x, fc) {   // 2차 저역 통과를 두 번: 높일 때 생기는 쇳소리를 막음
+  const w = 2 * Math.PI * Math.min(fc, VSR * 0.45) / VSR, a = Math.sin(w) / 1.414, c = Math.cos(w), a0 = 1 + a, b0 = (1 - c) / 2 / a0, b1 = (1 - c) / a0, a1 = -2 * c / a0, a2 = (1 - a) / a0;
+  for (let pass = 0; pass < 2; pass++) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = b0 * x[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; x[i] = v; } }
+  return x;
+}
+function level(x, peak = 0.8) { let m = 1e-6; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); const g = Math.min(40, 1 / m), T = Math.tanh(1.6); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * g * 1.6) / T * peak; return x; }
+// 말이 들리는 귀여운 목소리. target: 맞출 높이(Hz), wob: 통통 튀는 떨림
+function cuteVoice(x, {target, speed, wob, max}) {
+  const tr = voiceTrack(x), med = median(tr.f0.filter(f => f > 0)) || 170;
+  const jit = 0.95 + Math.random() * 0.1, ratio = Math.max(1.45, Math.min(max, target / med)) * jit;   // 녹음마다 조금씩 달라서 그대로 되돌리기 어렵게
+  const y = lowpass(stretch(x, ratio / speed), 9500 / ratio), n = Math.floor(y.length / ratio), out = new Float32Array(n);
+  const p1 = Math.random() * 6, p2 = Math.random() * 6; let p = 0, k = 0;
+  for (; k < n && p < y.length - 1; k++) { const t = k / VSR, i = p | 0, f = p - i; out[k] = y[i] * (1 - f) + y[i + 1] * f;
+    p += ratio * (1 + wob * Math.sin(2 * Math.PI * 5.5 * t + p1) + 0.025 * Math.sin(2 * Math.PI * 0.9 * t + p2)); }
+  return level(out.slice(0, k));
+}
+// 옹알이: 음절 하나를 소리로 만듦(배음 더하기 + 입 모양 변화)
+const MOUTH = {a: [1150, 1750], o: [620, 1100], u: [470, 980], i: [420, 2900], e: [720, 2350]};
+function syllable(out, t0, dur, f0, amp, v1, v2, end, nasal) {
+  const s = Math.max(0, Math.floor(t0 * VSR)), n = Math.floor(dur * VSR), A = MOUTH[v1], B = MOUTH[v2], K = Math.min(14, Math.floor(6000 / f0)), g = new Float32Array(K + 1); let ph = 0;
+  for (let i = 0; i < n && s + i < out.length; i++) {
+    const u = i / n, t = i / VSR;
+    if (i % 64 === 0) { const m = Math.min(1, Math.max(0, (u - 0.2) / 0.45)), F1 = A[0] + (B[0] - A[0]) * m, F2 = A[1] + (B[1] - A[1]) * m, ns = nasal ? Math.max(0, 1 - t / 0.05) : 0, cl = Math.max(0, (u - 0.75) / 0.25);
+      for (let k = 1; k <= K; k++) { const f = k * f0, r = 1 / (1 + ((f - F1) / 260) ** 2) + 0.5 / (1 + ((f - F2) / 380) ** 2) + 0.05; g[k] = r / Math.pow(k, 0.7) * (1 - (k > 1 ? 0.85 : 0.3) * Math.max(ns, cl * 0.8)); } }
+    const f = f0 * (1 + 0.10 * Math.sin(Math.PI * Math.min(1, u * 1.3)) + (end - 1) * u * u) * (1 + 0.012 * Math.sin(2 * Math.PI * 6 * t)); ph += 2 * Math.PI * f / VSR; if (ph > 6.283185307) ph -= 6.283185307;
+    let v = 0; for (let k = 1; k <= K; k++) v += g[k] * Math.sin(k * ph);
+    out[s + i] += v * amp * Math.min(1, t / 0.022) * Math.min(1, (dur - t) / 0.07);
+  }
+}
+const ONG = [['o', 'a', 0], ['a', 'a', 0], ['o', 'o', 1], ['u', 'a', 1], ['i', 'a', 1], ['a', 'o', 0], ['e', 'o', 1]];
+// 녹음의 리듬·세기·억양만 따라 하고 원래 소리는 한 조각도 쓰지 않음
+function babbleFrom(x, base) {
+  const {f0, amp, hop} = voiceTrack(x), out = new Float32Array(x.length), top = amp.slice().sort((a, b) => b - a)[Math.floor(amp.length * 0.05)] || 0.01, med = median(f0.filter(f => f > 0)) || 170, th = top * 0.16;
+  const sm = amp.map((_, i) => (amp[i - 1] ?? amp[i]) * 0.25 + amp[i] * 0.5 + (amp[i + 1] ?? amp[i]) * 0.25), on = []; let i = 0;
+  while (i < sm.length) {
+    if (sm[i] < th) { i++; continue; }
+    let j = i + 1, pk = sm[i], low = 1e9;   // 소리 덩어리를 골짜기에서 끊어 음절로 나눔(0.1~0.26초)
+    while (j < sm.length && sm[j] >= th && (j - i) * hop < 0.26) { pk = Math.max(pk, sm[j]); if ((j - i) * hop >= 0.1 && sm[j] < pk * 0.7 && sm[j] <= (sm[j + 1] ?? 0)) break; j++; }
+    if ((j - i) * hop >= 0.04) { const fs = f0.slice(i, j).filter(f => f > 0); on.push({t: i * hop, d: Math.max(0.12, (j - i) * hop), a: Math.min(1, pk / top), r: fs.length ? median(fs) / med : 1}); }
+    i = Math.max(j, i + 1);
+  }
+  on.forEach((s, k) => { const last = k === on.length - 1 || on[k + 1].t - s.t - s.d > 0.18, o = ONG[Math.floor(Math.random() * ONG.length)];
+    syllable(out, s.t, last ? s.d * 1.25 : s.d, base * Math.max(0.78, Math.min(1.35, s.r)) * (0.97 + Math.random() * 0.06), 0.45 + 0.55 * s.a, o[0], o[1], last ? 1.18 : 1, o[2]); });
+  return level(out, 0.6);
+}
+// 글로 된 예시 이야기: 글자 수에 맞춰 옹알이
+function babbleText(text, sec, base) {
+  const out = new Float32Array(Math.floor(sec * VSR)), words = text.split(/\s+/).filter(Boolean), tot = words.reduce((a, w) => a + [...w].length + 0.9, 0), st = (sec - 0.25) / Math.max(1, tot); let t = 0.05;
+  words.forEach((w, wi) => { const cs = [...w]; cs.forEach((c, i) => { const h = c.charCodeAt(0), o = ONG[h % ONG.length], last = i === cs.length - 1; syllable(out, t, Math.min(0.3, st * (last ? 1.15 : 0.95)), base * (0.9 + (h % 7) * 0.045) * (1 - 0.06 * wi / words.length), 0.8, o[0], o[1], last ? 1.15 : 1, o[2]); t += st; }); t += st * 0.9; });
+  return level(out, 0.6);
 }
 function openListen(i) {
   if (!spots[i] || !spots[i].n) return;
@@ -2057,8 +2126,8 @@ document.getElementById('lsNext').addEventListener('click', () => { if (lsIdx < 
 // 공감·신고: 이 기기에서는 이야기마다 한 번만
 function lsMarks() { const st = lsStory(), liked = (Array.isArray(LS.get('mm-liked')) ? LS.get('mm-liked') : []).includes(st.id), rep = (Array.isArray(LS.get('mm-rep')) ? LS.get('mm-rep') : []).includes(st.id);
   const lk = document.getElementById('lsLike'), rp = document.getElementById('lsReport');
-  lk.classList.toggle('on', liked); lk.querySelector('span').textContent = liked ? '공감했어요' : '공감'; lk.disabled = liked || !!st.mine;
-  rp.disabled = rep || !!st.mine; rp.querySelector('span').textContent = rep ? '신고했어요' : '신고'; }
+  lk.classList.toggle('on', liked); lk.querySelector('span').textContent = liked ? '공감했어요' : '공감'; lk.disabled = liked || !!st.mine || !!st.ex;
+  rp.disabled = rep || !!st.mine || !!st.ex; rp.querySelector('span').textContent = rep ? '신고했어요' : '신고'; }
 document.getElementById('lsLike').addEventListener('click', async e => {
   const b = e.currentTarget, st = lsStory(); if (b.disabled) return;
   b.classList.add('on'); b.querySelector('span').textContent = '공감했어요'; b.disabled = true;
@@ -2075,8 +2144,8 @@ document.getElementById('lsReport').addEventListener('click', async e => {
 });
 // ---------- 녹음 → 휴대폰 안에서 강한 변조 → 변조된 소리만 남김 ----------
 const FILTERS = [['m1', '원숭이 1'], ['m2', '원숭이 2'], ['m3', '원숭이 3']];
-// 원숭이 1: 높고 빠름 · 2: 더 높고 떨림 · 3: 낮고 굵음 — 속도·높이를 함께 바꿔 목소리 특징(포먼트)까지 바뀜
-const FX = {m1: {rate: 1.38, ring: 0, shelf: 4}, m2: {rate: 1.62, ring: 36, shelf: 6}, m3: {rate: 0.74, ring: 24, shelf: -2}};
+// 원숭이 1: 아이처럼 또렷함 · 2: 더 높고 통통 튐 · 3: 옹알이(말은 안 들리고 리듬만). 셋 다 귀엽게, 기계음·낮은 소리는 쓰지 않음
+const FX = {m1: {target: 300, speed: 1.05, wob: 0.004, max: 2.5}, m2: {target: 400, speed: 1.12, wob: 0.02, max: 2.9}, m3: {babble: 390}};
 const MAX_REC = 30;
 let rcSess = 0, rcF = 'm1', rcRaw = null, rcOut = null, rcMr = null, rcStream = null, rcChunks = [], rcT0 = 0, rcBusy = false, rcPrev = null;
 const chipsEl = document.getElementById('chips');
@@ -2121,31 +2190,22 @@ document.getElementById('rcBtn').addEventListener('click', async () => {
 async function rcMake(play, sess = rcSess) {
   rcBusy = true; rcOut = null; rcDraw();
   try { const out = await monkeyize(rcRaw, FX[rcF]); if (sess !== rcSess) return; rcOut = out; rcSec = Math.round(rcOut.sec); rcBusy = false; rcDraw(); if (play) rcPreview(); }
-  catch (e) { console.warn(e); if (sess !== rcSess) return; rcBusy = false; rcDraw(e.message === 'too long' ? '원숭이 목소리로 바꾸면 30초가 넘어요 · 조금 짧게 녹음해 주세요' : '이 소리는 읽을 수 없어요 · 다시 녹음해 주세요'); }
+  catch (e) { console.warn(e); if (sess !== rcSess) return; rcBusy = false; rcDraw(e.message === 'silent' ? '목소리가 안 들려요 · 조금 더 크게 말해 주세요' : e.message === 'too long' ? '30초가 넘어요 · 조금 짧게 녹음해 주세요' : '이 소리는 읽을 수 없어요 · 다시 녹음해 주세요'); }
 }
 async function monkeyize(blob, fx) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   const src = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
-  if (src.duration / fx.rate > MAX_REC + 1) throw new Error('too long');
-  const SR = 22050, len = Math.ceil(src.duration / fx.rate * SR) + SR / 4;
-  const off = new OfflineAudioContext(1, len, SR);
-  const n = off.createBufferSource(); n.buffer = src; n.playbackRate.value = fx.rate;
-  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 120;
-  const sh = off.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 2800; sh.gain.value = fx.shelf;
-  const comp = off.createDynamicsCompressor();
-  let tail = sh;
-  if (fx.ring) {   // 링 변조: 목소리 결을 흔들어 원래 목소리를 알아보기 어렵게
-    const g = off.createGain(); g.gain.value = 0.55; const lfo = off.createOscillator(), lg = off.createGain();
-    lfo.frequency.value = fx.ring; lg.gain.value = 0.45; lfo.connect(lg).connect(g.gain); lfo.start();
-    sh.connect(g); tail = g;
-  }
-  n.connect(hp).connect(sh); tail.connect(comp).connect(off.destination); n.start();
-  const out = await off.startRendering();
-  const wav = toWav(out);
-  return {blob: wav, url: URL.createObjectURL(wav), sec: out.duration};
+  if (src.duration > MAX_REC + 1.5) throw new Error('too long');
+  const off = new OfflineAudioContext(1, Math.ceil(src.duration * VSR), VSR), n = off.createBufferSource(); n.buffer = src;
+  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 90; n.connect(hp).connect(off.destination); n.start();
+  const x = (await off.startRendering()).getChannelData(0); await new Promise(r => setTimeout(r, 30));   // 화면이 '바꾸는 중'을 먼저 그리게
+  const y = fx.babble ? babbleFrom(x, fx.babble) : cuteVoice(x, fx);
+  let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i])); if (pk < 0.01) throw new Error('silent');
+  const wav = pcmWav(y);
+  return {blob: wav, url: URL.createObjectURL(wav), sec: y.length / VSR};
 }
-function toWav(buf) {
-  const d = buf.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+function pcmWav(d) {
+  const buf = {sampleRate: VSR}, n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
   const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -2169,7 +2229,7 @@ document.getElementById('rcPlant').addEventListener('click', async () => {
       if (rcOut === out) { btn.disabled = true; btn.textContent = '올리는 중…'; }
       try {
         const path = await plantToServer(place, out, f); out.done = true;
-        place.st.unshift({ago: '방금', f, sec: out.sec, url: audioURL(path), mine: true}); setStories(place, place.st);
+        place.st = place.st.filter(x => !x.ex); place.st.unshift({ago: '방금', f, sec: out.sec, url: audioURL(path), mine: true}); setStories(place, place.st);
         if (rcOut === out) { rcRaw = null; rcOut = null; rcPrev && rcPrev.pause(); rcPrev = null; if (sheetOn && sheet.classList.contains('rc')) closeSheet(); }   // 그사이 새 녹음을 시작했으면 건드리지 않음
         toast('두고 갔어요', '5~30분 뒤 다른 사람에게 보여요'); shout();
       } catch (e) {
