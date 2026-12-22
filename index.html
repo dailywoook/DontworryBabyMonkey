@@ -368,7 +368,7 @@ body.onb #head{top:calc(env(safe-area-inset-top) + 8px)!important}
 body.onb:has(#bBack:not([hidden])) #head{padding-left:56px!important}
 body.onb #bBack{top:calc(env(safe-area-inset-top) + 8px)!important;left:10px!important}
 /* 듣기 시트: 재생줄과 공감·신고 사이 띄우고, 공감·신고는 살짝 밝게 채움 */
-#shListen .ctl{margin-top:6px!important}
+#shListen .ctl{margin-top:12px!important}   /* 파형과 재생 버튼 사이 +6px */
 #shListen .row2{margin-top:26px!important}
 #shListen .row2 .ghost{background-color:rgba(200,215,255,.12)!important;border-color:rgba(230,236,255,.45)!important}
 #shListen .row2 .ghost.on{background-color:rgba(255,180,90,.14)!important}
@@ -393,6 +393,9 @@ html,body{background-color:#060b1f}
 @media (prefers-reduced-motion:no-preference){#tst:not([hidden]){animation:tstIn .18s ease-out}}
 @keyframes tstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #lsAgo.mine{color:#ffb45a}
+#sheet{border-radius:14px!important;overflow:hidden}   /* 패널 둥글게 */
+#sheet button,#sheet .rec,#sheet .play{border-radius:6px!important}   /* 패널 안 버튼은 아주 살짝 둥글게 */
+#shListen .wave{margin-top:6px!important}   /* 장소·시간 줄과 파형 사이 +6px */
 body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지역 버튼을 뺀 자리로 제목을 올림 */
 #shListen .ago{margin-left:0}
 .lsX{margin-left:auto;width:36px;height:36px;margin-top:-8px;margin-right:-8px;display:grid;place-items:center;background:transparent;border:0;color:#c9d4f2;cursor:pointer}
@@ -1237,14 +1240,22 @@ const tapeGlow = (() => {
   const cv = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const disc = cv(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,200,130,1)'); r.addColorStop(0.35, 'rgba(255,170,90,.55)'); r.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
   const ring = cv(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, w * 0.36, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,190,110,0)'); r.addColorStop(0.55, 'rgba(255,200,130,1)'); r.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
-  const beam = cv(8, 128, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,200,140,0)'); r.addColorStop(0.7, 'rgba(255,190,120,.5)'); r.addColorStop(1, 'rgba(255,180,100,.9)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
-  const plane = new THREE.PlaneGeometry(1, 1), cone = new THREE.CylinderGeometry(0.55, 0.85, 3.2, 24, 1, true);
+  // 빛줄기: 가는 줄이 제각각 다른 높이로 솟아 끝이 뾰족뾰족하게 흩어짐
+  const beam = cv(256, 256, (g, w, h) => {
+    let x = 0;
+    while (x < w) { const bw = 2 + Math.random() * 5, top = h * (0.05 + Math.random() * 0.6), a = 0.55 + Math.random() * 0.45;
+      const r = g.createLinearGradient(0, h, 0, top); r.addColorStop(0, `rgba(255,190,115,${a})`); r.addColorStop(0.6, `rgba(255,205,140,${a * 0.45})`); r.addColorStop(1, 'rgba(255,215,160,0)');
+      g.fillStyle = r; g.beginPath(); g.moveTo(x, h); g.lineTo(x + bw, h); g.lineTo(x + bw / 2, top); g.closePath(); g.fill();   // 위로 갈수록 뾰족한 가시
+      x += bw * (0.6 + Math.random() * 0.9); }
+  });
+  beam.wrapS = THREE.RepeatWrapping;
+  const plane = new THREE.PlaneGeometry(1, 1), cone = new THREE.CylinderGeometry(1.7, 0.42, 3.6, 40, 1, true);   // 아래는 좁고 위로 벌어짐
   const mat = map => new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: false});
   return (x, z) => {
     const g = new THREE.Group(); g.position.set(x, 0.07, z);
     const d = new THREE.Mesh(plane, mat(disc)); d.rotation.x = -Math.PI / 2; d.scale.setScalar(3.2); g.add(d);
     const rp = new THREE.Mesh(plane, mat(ring)); rp.rotation.x = -Math.PI / 2; g.add(rp);
-    const c = new THREE.Mesh(cone, mat(beam)); c.position.y = 1.6; g.add(c);
+    const c = new THREE.Mesh(cone, mat(beam)); c.position.y = 1.8; c.rotation.y = Math.random() * 6; g.add(c);
     g.userData = {d, rp, c}; g.visible = false; return g;
   };
 })();
@@ -1855,7 +1866,7 @@ function frame() {
     s.glow.visible = s.orb.visible && world[s.reg].visible;
     if (s.glow.visible) {   // 숨 쉬듯 빛나고, 물결이 2.4초마다 퍼져 나감
       const u = s.glow.userData, ph = still ? 0.4 : (t * 0.42 + i * 0.37) % 1, br = still ? 1 : 0.85 + 0.15 * Math.sin(t * 2 + i);
-      u.d.material.opacity = 0.42 * br; u.c.material.opacity = 0.16 * br;
+      u.d.material.opacity = 0.42 * br; u.c.material.opacity = 0.6 * br; if (!still) u.c.rotation.y += dt * 0.15;   // 빛줄기가 천천히 돌아감
       u.rp.scale.setScalar(1.2 + ph * 3.6); u.rp.material.opacity = 0.75 * (1 - ph) * (1 - ph);
     }
     v.copy(s.anchor).project(camera);
