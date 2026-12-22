@@ -394,7 +394,7 @@ html,body{background-color:#060b1f}
 @keyframes tstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #lsAgo.mine{color:#ffb45a}
 #sheet{border-radius:14px!important;overflow:hidden}   /* 패널 둥글게 */
-#shListen .wave{margin-top:6px!important}   /* 장소·시간 줄과 파형 사이 +6px */
+#shListen .wave{margin-top:16px!important}   /* 장소·시간 줄과 파형 사이 넓게 */
 body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지역 버튼을 뺀 자리로 제목을 올림 */
 #shListen .ago{margin-left:0}
 .lsX{margin-left:auto;width:36px;height:36px;margin-top:-8px;margin-right:-8px;display:grid;place-items:center;background:transparent;border:0;color:#c9d4f2;cursor:pointer}
@@ -1243,7 +1243,7 @@ const tapeGlow = (() => {
   const plane = new THREE.PlaneGeometry(1, 1), cone = new THREE.CylinderGeometry(1.3, 0.5, 1.8, 32, 1, true);   // 처음 빛기둥을 짧게, 위로 벌어지게
   const mat = map => new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: false});
   return (x, z) => {
-    const g = new THREE.Group(); g.position.set(x, 0.07, z);
+    const g = new THREE.Group(); g.position.set(x, 0.17, z);   // 인도 보도블록(0.1~0.13) 위로
     const d = new THREE.Mesh(plane, mat(disc)); d.rotation.x = -Math.PI / 2; d.scale.setScalar(3.2); g.add(d);
     const rp = new THREE.Mesh(plane, mat(ring)); rp.rotation.x = -Math.PI / 2; g.add(rp);
     const c = new THREE.Mesh(cone, mat(beam)); c.position.y = 0.9; g.add(c);
