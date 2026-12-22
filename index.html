@@ -496,7 +496,7 @@ scene.add(new THREE.HemisphereLight(0x5f82ff, 0x0c1640, 1.45));
 const moon = new THREE.DirectionalLight(0xb4c6ff, 2.1);
 moon.position.set(-25, 45, -12);
 moon.castShadow = true;
-moon.shadow.mapSize.set(3072, 3072);
+moon.shadow.mapSize.set(2048, 2048);
 Object.assign(moon.shadow.camera, {left: -78, right: 78, top: 78, bottom: -78, near: 1, far: 200});
 moon.shadow.bias = -0.0005;
 scene.add(moon, moon.target);
@@ -945,6 +945,36 @@ buildRoads({north: false});
 pavilion(14, 36, 5.2, 3.2, 0.6, {board: '팔달문'}); foot(10.4, 17.6, 33.4, 38.6);
 bldg(26, -10, 7, 4.5, 2, {mat: shopMats[3], roof: std(0x5a68a6, {roughness: 0.6}), label: '수원화성박물관', lc: '#ffe3a6', lit: 0.6});
 [0, 1, 2, 3, 4, 5].forEach(i => { const x = 22 + i * 3.1, z = 30; if (freeAt(x, z, 2.8, 2.4)) bldg(x, z, 2.8, 2.4, 1, {mat: shopMats[(i + 2) % 5], lit: 0.8, label: i === 0 ? '팔달문시장' : null, lc: '#ffb45a'}); });
+// 행궁동 꾸미기: 청사초롱 길 · 동쪽 성곽과 연무대 · 벽화 담장 · 한옥 가게 간판
+{
+  const M4 = (x, y, z, sx, sy, sz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
+  const poles = [], reds = [], blues = [], caps = [];
+  const lamp = (x, z) => { poles.push(M4(x, 0.85, z, 0.07, 1.7, 0.07)); blues.push(M4(x, 1.66, z, 0.3, 0.16, 0.3)); reds.push(M4(x, 1.46, z, 0.3, 0.26, 0.3)); caps.push(M4(x, 1.78, z, 0.36, 0.06, 0.36)); };
+  for (let x = -12; x <= 60; x += 3) if (Math.abs(x) > 7.5 && (x < -22 || x > -14)) { lamp(x, 1.75); lamp(x, 10.25); }   // 큰길 양쪽 인도
+  for (let z = 13; z <= 52; z += 3) { lamp(4.65, z); lamp(-4.65, z); }                                                  // 팔달문 가는 길
+  for (let x = -6; x <= 6; x += 3) lamp(x, 1.2);                                                                       // 신풍루 앞
+  const ug = new THREE.BoxGeometry(1, 1, 1);
+  inst(ug, woodD, poles, true); inst(ug, glow(0xff4a3a, 2.6), reds); inst(ug, glow(0x3a6aff, 2.6), blues); inst(ug, std(0x1a1a2a), caps);
+  // 동쪽 성곽(여장)과 연무대
+  const wm = std(0xaab3d6, {roughness: 0.95, flatShading: true}), mer = [];
+  box(1.4, 1.7, 21, wm, 33, 0.85, -14.5);
+  for (let z = -24.6; z < -4; z += 0.7) mer.push(M4(33 - 0.55, 1.95, z, 0.4, 0.5, 0.4));
+  inst(ug, wm, mer, true); foot(31.6, 34.4, -25.5, -3.6);
+  pavilion(40, -16, 3.2, 2.6, 0.35, {two: false, doors: 1}); foot(37.6, 42.4, -18.2, -13.8);
+  // 벽화 담장: 알록달록한 그림 판
+  const wx0 = -13, wz = 22.5, cols = [0xff8fb1, 0xffd166, 0x7ae7ff, 0x9d8cff, 0x7dffb0, 0xffb47a, 0xff6a6a, 0x6ab0ff];
+  if (freeAt(wx0 + 4, wz, 9, 1)) {
+    box(9, 1.3, 0.3, std(0xe9e2d2, {roughness: 0.95}), wx0 + 4.5, 0.65, wz);
+    cols.forEach((c, i) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.8), std(c, {roughness: 0.9, emissive: c, emissiveIntensity: 0.35})); pl.position.set(wx0 + 0.55 + i * 1.1, 0.7, wz + 0.16); G.add(pl); });
+    foot(wx0 - 0.3, wx0 + 9.3, wz - 0.6, wz + 0.6);
+  }
+  // 한옥 가게 간판(세움 간판)
+  [['카페', -5.05, 11.6], ['공방', -5.05, 15.2], ['책방', -5.05, 18.6], ['찻집', 5.05, 11.4], ['사진관', 5.05, 15.0]].forEach(([t, x, z]) => {
+    const sg = sign(t, 0.5 + t.length * 0.28, 0.42, {bg: '#2a1a12', fg: '#ffd9a0', font: 700, glowK: 1.5, border: '#c79a3a'});
+    sg.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; sg.position.set(x, 1.05, z); G.add(sg);
+    box(0.06, 0.9, 0.06, woodD, x, 0.45, z);
+  });
+}
 fillTown('hanok', 14, 55); fillTown('shop', 8); fillTown('hanok', 10, 50, 14, 52); fillTown('shop', 6, 55, 14, 55);
 flushWins(); buildTrees();
 // ========== 강남역 사거리 (강남대로 × 테헤란로) ==========
@@ -1016,6 +1046,7 @@ for (const k in world) { world[k].position.x = OFF[k]; regLights[k] = []; world[
 function lightsFor(r) { for (const k in regLights) regLights[k].forEach(l => { l.visible = k === r; }); }
 lightsFor(REG);
 function followRegion() {   // 카메라가 보는 곳이 다른 동네로 넘어가면 그 동네를 지금 동네로
+  for (const k in world) world[k].visible = Math.abs(target.x - OFF[k]) < 135;   // 멀리 있는 동네는 그리지 않음(속도)
   if (Math.abs(target.x - OFF[REG]) < 82) return;
   const r = regOf(target.x); if (r === REG) return;
   REG = r; G = world[r]; lightsFor(r);
@@ -1050,6 +1081,7 @@ const JUNC = {v: [-0.45, 12.45], h: [-6.65, 6.65]}, RANGE = {v: [-74, 74], h: [-
 function stepCars(t, dt) {
   const ph = t % 18, green = ph < 5 ? 'v' : ph >= 9 && ph < 14 ? 'h' : '';   // 신호 사이 4초는 교차로를 비우는 시간
   for (const c of cars) {
+    if (t > 0 && !world[c.reg].visible) continue;   // 안 보이는 동네 차는 멈춰 둠
     const [a, b] = JUNC[c.axis], front = c.s + c.dir * 0.8;
     let lim = Infinity;                                       // 이번 프레임에 갈 수 있는 최대 거리
     const before = c.dir > 0 ? front <= a + 0.01 : front >= b - 0.01;
@@ -1099,6 +1131,7 @@ const folk = [];
 }
 function stepFolk(t, dt) {
   for (const p of folk) {
+    if (t > 0 && !world[p.reg].visible) continue;
     let x, z, hx, hz;
     if (p.kind === 'line') {
       const ax = p.a[0], az = p.a[1], L = Math.hypot(p.b[0] - ax, p.b[1] - az), dx = (p.b[0] - ax) / L, dz = (p.b[1] - az) / L;
@@ -1189,6 +1222,8 @@ const LMK = [
   {reg: 'haenggung', name: '팔달문', p: [14, 36], y: 4.6},
   {reg: 'haenggung', name: '수원화성박물관', p: [26, -10], y: 3},
   {reg: 'haenggung', name: '팔달문시장', p: [29.8, 30], y: 2},
+  {reg: 'haenggung', name: '연무대', p: [40, -16], y: 3},
+  {reg: 'haenggung', name: '화성 성곽길', p: [33, -10], y: 2.6},
   {reg: 'gangnam', name: '강남역 사거리', p: [0, 6], y: 0.6},
   {reg: 'gangnam', name: '강남스퀘어', p: [7.2, -3.2], y: 4.2},
   {reg: 'gangnam', name: '삼성타운', p: [-10, 16], y: 19.5},
@@ -1222,9 +1257,9 @@ const post = new ShaderPass({
   float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){vec2 uv=vUv;float d=max(0.,abs(uv.y-focus)-band);float amt=smoothstep(0.,.34,d)*maxBlur;vec2 px=vec2(amt)/res;
   vec2 ca=(uv-.5)*vec2(.004,.003)*(.5+amt*.12);vec3 col=vec3(0.);
-  for(int i=0;i<16;i++){float fi=float(i);float r=sqrt((fi+.5)/16.);float a=fi*2.39996;vec2 o=vec2(cos(a),sin(a))*r*px;
+  for(int i=0;i<12;i++){float fi=float(i);float r=sqrt((fi+.5)/12.);float a=fi*2.39996;vec2 o=vec2(cos(a),sin(a))*r*px;
   col.r+=texture2D(tDiffuse,uv+o+ca).r;col.g+=texture2D(tDiffuse,uv+o).g;col.b+=texture2D(tDiffuse,uv+o-ca).b;}
-  col/=16.;float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.88,.96,1.1),.5);col+=vec3(.003,.008,.026)*(1.-l);
+  col/=12.;float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*vec3(.88,.96,1.1),.5);col+=vec3(.003,.008,.026)*(1.-l);
   vec2 q=uv-.5;col*=1.-dot(q,q)*1.05;col*=.975+.025*sin(uv.y*res.y*1.4);
   col+=(hash(uv*res+fract(time*7.)*91.)-.5)*grain;gl_FragColor=vec4(max(col,0.),1.);}`
 });
@@ -1237,13 +1272,27 @@ let dist = 80;
 function size() {
   const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio();
   renderer.setSize(w, h, false); composer.setSize(w, h);
-  bloom.resolution.set(w * pr / 2, h * pr / 2);
+  bloom.resolution.set(w * pr / 3, h * pr / 3);
   post.uniforms.res.value.set(w * pr, h * pr);
   camera.aspect = w / h; camera.setViewOffset(w, h, 0, h * 0.06, w, h); camera.updateProjectionMatrix();
   dist = w / h < 0.8 ? 92 : w / h < 1.3 ? 78 : 66;
   post.uniforms.focus.value = w / h < 0.8 ? 0.58 : 0.54;
 }
 addEventListener('resize', size); size();
+// 버벅이면 화질을 한 단계씩 낮춤: 화면 해상도 1.5 → 1.2 → 1.0, 마지막엔 그림자 해상도도 낮춤
+const QPR = [Math.min(devicePixelRatio, 1.5), Math.min(devicePixelRatio, 1.2), 1];
+let qLv = 0, qSum = 0, qN = 0, qSkip = 60;
+function tuneQuality(dt) {
+  if (soStage !== 'ready' || document.hidden || dt <= 0 || dt >= 0.05) return;   // 탭 전환 같은 튐은 빼고 잼
+  if (qSkip > 0) { qSkip--; return; }
+  qSum += dt; qN++;
+  if (qN < 120) return;
+  const avg = qSum / qN; qSum = 0; qN = 0;
+  if (avg > 1 / 40 && qLv < 2) {
+    qLv++; renderer.setPixelRatio(QPR[qLv]); composer.setPixelRatio(QPR[qLv]); size(); qSkip = 60;
+    if (qLv === 2) { moon.shadow.mapSize.set(1024, 1024); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
+  }
+}
 
 // terminal text
 const l1 = document.getElementById('l1'), l2 = document.getElementById('l2');
@@ -1755,7 +1804,7 @@ function frame() {
     l.el.classList.toggle('on', vis); if (vis) l.el.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
   });
   if (meEl.style.display !== 'none') { v.copy(meAnchor).project(camera); meEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px,${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%,-100%)`; }
-  stepOcc(dt); followRegion();
+  stepOcc(dt); followRegion(); tuneQuality(dt);
   moon.position.set(Math.round(target.x / 4) * 4 - 25, 45, Math.round(target.z / 4) * 4 - 12); moon.target.position.set(moon.position.x + 25, 0, moon.position.z + 12);   // 그림자가 보는 곳을 따라감
   post.uniforms.time.value = t;
   composer.render();
