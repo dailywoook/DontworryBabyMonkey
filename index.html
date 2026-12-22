@@ -394,7 +394,6 @@ html,body{background-color:#060b1f}
 @keyframes tstIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 #lsAgo.mine{color:#ffb45a}
 #sheet{border-radius:14px!important;overflow:hidden}   /* 패널 둥글게 */
-#sheet button,#sheet .rec,#sheet .play{border-radius:6px!important}   /* 패널 안 버튼은 아주 살짝 둥글게 */
 #shListen .wave{margin-top:6px!important}   /* 장소·시간 줄과 파형 사이 +6px */
 body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지역 버튼을 뺀 자리로 제목을 올림 */
 #shListen .ago{margin-left:0}
@@ -1246,16 +1245,16 @@ const tapeGlow = (() => {
     while (x < w) { const bw = 2 + Math.random() * 5, top = h * (0.05 + Math.random() * 0.6), a = 0.55 + Math.random() * 0.45;
       const r = g.createLinearGradient(0, h, 0, top); r.addColorStop(0, `rgba(255,190,115,${a})`); r.addColorStop(0.6, `rgba(255,205,140,${a * 0.45})`); r.addColorStop(1, 'rgba(255,215,160,0)');
       g.fillStyle = r; g.beginPath(); g.moveTo(x, h); g.lineTo(x + bw, h); g.lineTo(x + bw / 2, top); g.closePath(); g.fill();   // 위로 갈수록 뾰족한 가시
-      x += bw * (0.6 + Math.random() * 0.9); }
+      x += bw + 8 + Math.random() * 14; }   // 줄 사이를 띄워 빛줄기 수를 줄임
   });
   beam.wrapS = THREE.RepeatWrapping;
-  const plane = new THREE.PlaneGeometry(1, 1), cone = new THREE.CylinderGeometry(1.7, 0.42, 3.6, 40, 1, true);   // 아래는 좁고 위로 벌어짐
+  const plane = new THREE.PlaneGeometry(1, 1), cone = new THREE.CylinderGeometry(1.15, 0.42, 2.0, 40, 1, true);   // 아래는 좁고 위로 벌어짐(짧게)
   const mat = map => new THREE.MeshBasicMaterial({map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, fog: false});
   return (x, z) => {
     const g = new THREE.Group(); g.position.set(x, 0.07, z);
     const d = new THREE.Mesh(plane, mat(disc)); d.rotation.x = -Math.PI / 2; d.scale.setScalar(3.2); g.add(d);
     const rp = new THREE.Mesh(plane, mat(ring)); rp.rotation.x = -Math.PI / 2; g.add(rp);
-    const c = new THREE.Mesh(cone, mat(beam)); c.position.y = 1.8; c.rotation.y = Math.random() * 6; g.add(c);
+    const c = new THREE.Mesh(cone, mat(beam)); c.position.y = 1.0; c.rotation.y = Math.random() * 6; g.add(c);
     g.userData = {d, rp, c}; g.visible = false; return g;
   };
 })();
