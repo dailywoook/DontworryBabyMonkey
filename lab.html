@@ -157,8 +157,24 @@ function finish(y, {bright = 0.5, lo = 120, hi = 0, echo = 0} = {}) {
 const mouth = (med, to) => Math.max(0.92, Math.min(1.5, to * Math.pow(210 / med, 0.32))) * jit(0.03);
 function natural(x, o) { x = clean(x); const T0 = track(x), r = mouth(T0.med, o.form), y = resamp(x, r), T = track(y); return finish(psola(y, T, curve(T, o), (o.speed || 1) / r), o); }
 function synth(x, o) { x = clean(x); const T = track(x); return finish(vocode(x, T, curve(T, o), {...o, form: mouth(T.med, o.form)}), o); }
+// 병아리: 음계에 붙이지 않고 부드럽게 이어지는 높이 + 작은 입 + 말끝을 톡 올림 + 둥근 소리
+function chick(x, o) {
+  x = clean(x); const T0 = track(x), r = Math.max(1, Math.min(1.75, o.form * Math.pow(210 / T0.med, 0.32))) * jit(0.03), y = resamp(x, r), T = track(y), J = jit(0.04), n = T.f0.length, P = [];
+  let last = 1; for (let i = 0; i < n; i++) { const f = T.f0[i]; if (f) last = Math.pow(f / T.med, o.wide); P.push(last); }
+  let S = P.slice(); for (let k = 0; k < 3; k++) S = S.map((v, i) => ((S[i - 1] ?? v) + v * 2 + (S[i + 1] ?? v)) / 4);
+  const ends = []; for (let i = 0; i < n; i++) if (T.f0[i]) { let q = i + 1; while (q < n && !T.f0[q]) q++; if ((q - i) * T.hop > 0.14 || q >= n) ends.push(i); }
+  const C = S.map((v, i) => o.pitch * J * Math.max(0.78, Math.min(1.4, v)) * (1 + 0.012 * Math.sin(2 * Math.PI * 5 * i * T.hop)));
+  ends.forEach(e => { const L = Math.round(0.16 / T.hop); for (let k = 0; k <= L; k++) if (e - L + k >= 0) C[e - L + k] *= 1 + o.lift * Math.pow(k / L, 1.6); });
+  const sp = (o.speed || 1) / r, out = finish(lowpass(psola(y, T, C, sp), o.round || 6000), {bright: 0.25, lo: 180});
+  if (o.peep) ends.forEach(e => { const t0 = Math.floor(e * T.hop / sp * VSR + VSR * 0.05); [[0, 0.055, 2300, 3300], [0.085, 0.1, 3500, 2500]].forEach(([d, len, a, b]) => { let ph = 0; const m = Math.floor(len * VSR); for (let i = 0; i < m; i++) { const u = i / m, f = a + (b - a) * u; ph += 2 * Math.PI * f / VSR; const p = t0 + Math.floor(d * VSR) + i; if (p < out.length) out[p] += (Math.sin(ph) + 0.25 * Math.sin(2 * ph)) * 0.16 * Math.sin(Math.PI * u); } }); });
+  return out;
+}
 const TUNE = [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 5, 4, 2, 0];
 const VERS = [
+  ['1', '아기 병아리', '작고 보송보송함', x => chick(x, {pitch: 300, form: 1.28, wide: 1.2, lift: 0.18, speed: 1.02})],
+  ['2', '신난 병아리', '더 작고 쫑알쫑알', x => chick(x, {pitch: 350, form: 1.38, wide: 1.45, lift: 0.28, speed: 1.12})],
+  ['3', '졸린 병아리', '낮고 포근함', x => chick(x, {pitch: 255, form: 1.24, wide: 1, lift: 0.1, speed: 0.95, round: 5000})],
+  ['4', '삐약 병아리', '말끝마다 삐약', x => chick(x, {pitch: 320, form: 1.32, wide: 1.3, lift: 0.22, speed: 1.05, peep: true})],
   ['A', '또렷한 원숭이', '말이 가장 잘 들림', x => natural(x, {pitch: 225, form: 1.12, wide: 1.1})],
   ['B', '통통 원숭이', '살짝 높고 들뜬 느낌', x => natural(x, {pitch: 265, form: 1.2, wide: 1.6, bounce: 0.02, speed: 1.06})],
   ['C', '졸린 원숭이', '낮고 느긋함', x => natural(x, {pitch: 165, form: 1.08, wide: 0.8, speed: 0.94})],
@@ -194,7 +210,7 @@ async function make(blob) {
     const o = new OfflineAudioContext(1, Math.ceil(s.duration * VSR), VSR), n = o.createBufferSource(); n.buffer = s; n.connect(o.destination); n.start(); raw = (await o.startRendering()).getChannelData(0);
     let pk = 0; for (const v of raw) pk = Math.max(pk, Math.abs(v)); if (pk < 0.01) throw new Error('silent');
     Object.values(urls).forEach(URL.revokeObjectURL); urls = {};
-    for (const [k, , , f] of VERS) { await new Promise(r => setTimeout(r, 0)); urls[k] = URL.createObjectURL(pcmWav(f(raw))); document.querySelector(`[data-k=${k}] button`).disabled = false; }
+    for (const [k, , , f] of VERS) { await new Promise(r => setTimeout(r, 0)); urls[k] = URL.createObjectURL(pcmWav(f(raw))); document.querySelector(`[data-k="${k}"] button`).disabled = false; }
     say('다 됐어요. 하나씩 눌러 들어 보세요');
   } catch (e) { say(e.message === 'silent' ? '목소리가 안 들려요. 조금 더 크게 말해 주세요' : '바꾸지 못했어요. 다시 녹음해 주세요', true); }
   busy = false; R.disabled = false; R.textContent = '다시 녹음하기';
