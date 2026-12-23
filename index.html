@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>말못숭</title>
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.7375cb3479.js">
+<link rel="modulepreload" href="app.8b1ec2a1ad.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -446,7 +446,12 @@ html,body{background-color:#2c3036!important}   /* 상단바(theme-color)와 같
 body.map #ctrl .joy,body.map #ctrl .acts button,.acts button,.rbs .round,#bBack{background-color:rgba(var(--sl),.72)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .nick{background:rgba(var(--sl),.72)!important}
 .nick input::placeholder{color:rgba(255,240,224,.62)!important}
-.nick span{color:#fff0e0!important}
+.nick span{color:#fff0e0!important;opacity:.5;right:14px!important;transition:right .15s}
+.nick input{padding:0 64px 0 16px!important;font-size:16px!important}   /* 16px보다 작으면 아이폰이 화면을 확대함 */
+#nickX{display:none;position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;color:#fff0e0;align-items:center;justify-content:center;cursor:pointer}
+#nickX svg{width:20px;height:20px;padding:5px;border-radius:50%;background:rgba(255,240,224,.2);box-sizing:border-box}
+#nickX:focus-visible{outline:2px solid var(--amber);outline-offset:-6px}
+.nick.has input{padding-right:92px!important}.nick.has #nickX{display:flex}.nick.has span{right:46px!important}
 section.sheet{background:rgba(var(--sl),.95)!important;border-color:rgba(255,240,224,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #tst{background:rgba(var(--sl),.95)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.onb .acts button,body.map #ctrl .acts button{background-color:rgba(var(--sl),.78)!important}
@@ -467,8 +472,13 @@ body.onb .acts .main:disabled{color:rgba(255,243,234,.6)!important;border:1px so
 /* 녹음(두고 가기) 버튼은 정사각 */
 body.map #ctrl .acts #bPlant{width:100px!important;min-width:100px;height:100px!important;padding:0!important;flex-direction:column!important;gap:8px!important;border-radius:20px!important;font-size:15px!important}
 body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
+
+/* 낮밤 바꾸기: 지금 낮이면 달, 저녁이면 해를 보여 줌 */
+#bEve .su,#bEve.eve .mo{display:none}#bEve.eve .su{display:block}
+.eve0 #poster{background:#3c3b68 url(first-eve.webp) center/cover no-repeat!important}
 </style>
 <div id="stage" aria-hidden="true"></div>
+<script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
 <div id="poster" aria-hidden="true"><i></i></div>
 <div id="veil" aria-hidden="true"></div>
 <div id="dimT" class="dim" aria-hidden="true"></div><div id="dimB" class="dim" aria-hidden="true"></div>
@@ -480,7 +490,7 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 <span class="logo">SHOUT-OUT</span>
 <span class="chip" id="chip" hidden>미리보기</span>
 <div class="rbs" id="rbs">
-<button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+<button id="bEve" class="round" type="button" aria-label="저녁으로 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg></button><button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 </header>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -488,7 +498,7 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 <div id="head" aria-hidden="true"><h1 id="l1">서현역 앞</h1><p id="l2">서현동 · 여기가 내 자리</p></div>
 <div class="sp"></div>
 <div class="joy" id="joy" role="group" aria-label="원숭이 움직이기 · 방향키로도 돼요"><i style="left:50%;top:6px;transform:translateX(-50%)">▲</i><i style="left:50%;bottom:6px;transform:translateX(-50%)">▼</i><i style="left:8px;top:50%;transform:translateY(-50%)">◀</i><i style="right:8px;top:50%;transform:translateY(-50%)">▶</i><span class="knob" id="knob"></span></div>
-<div class="nick" id="nickBox"><input id="nick" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 말못숭" aria-label="원숭이 닉네임"><span id="nickN">0/10</span></div>
+<div class="nick" id="nickBox"><input id="nick" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 말못숭" aria-label="원숭이 닉네임"><span id="nickN">0/10</span><button id="nickX" type="button" aria-label="이름 지우기"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9"/></svg></button></div>
 <div class="step" id="step" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="card">
 <div id="cardHead"><h3 id="cardT"></h3><p id="cardS"></p></div>
@@ -520,6 +530,6 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 <div id="pins"></div>
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
-<script type="module" src="app.7375cb3479.js"></script>
+<script type="module" src="app.8b1ec2a1ad.js"></script>
 </body>
 </html>
