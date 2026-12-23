@@ -431,13 +431,13 @@ body.map #head,body.map #head.toast{margin:-46px 60px 0 4px!important}   /* 지�
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ===== 2026-12-23 도시와 풀숲 그림체 ===== */
 :root{--sl:44,48,54}
-html,body{background-color:#a88f7c}
+html,body{background-color:#2c3036!important}   /* 상단바(theme-color)와 같은 색: 안전 영역이 비어 보이지 않게 */
 #stage{background:#b9a08c}
 #poster{background:#b9a08c url(first.webp) center/cover no-repeat!important}
 #poster i{display:none}
 #veil{display:none!important}
 .fade{display:none!important}
-#dimT{height:calc(env(safe-area-inset-top) + 150px)!important;background:linear-gradient(180deg,rgba(var(--sl),.82) 0%,rgba(var(--sl),.6) calc(env(safe-area-inset-top) + 56px),rgba(var(--sl),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dimT{top:0!important;height:calc(env(safe-area-inset-top) + 170px)!important;-webkit-mask-image:none!important;mask-image:none!important;background:linear-gradient(180deg,rgb(var(--sl)) 0%,rgb(var(--sl)) calc(env(safe-area-inset-top) + 6px),rgba(var(--sl),.72) calc(env(safe-area-inset-top) + 62px),rgba(var(--sl),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #dimB{height:calc(env(safe-area-inset-bottom) + 190px)!important;background:linear-gradient(0deg,rgba(var(--sl),.72) 0%,rgba(var(--sl),0) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #head h1,#head p{color:#fff6ec!important;text-shadow:0 1px 8px rgba(38,34,40,.55)!important}
 .lmk{background:rgba(var(--sl),.8);border-color:rgba(255,240,224,.6);color:#fff3e6}
@@ -452,6 +452,18 @@ section.sheet{background:rgba(var(--sl),.95)!important;border-color:rgba(255,240
 body.onb .acts button,body.map #ctrl .acts button{background-color:rgba(var(--sl),.78)!important}
 section.sheet .ago,section.sheet .tm,section.sheet .recT small{color:#f0e2d2!important}
 .rcSub .ghost,.row2 .ghost,.chips button:not([aria-pressed="true"]){background-color:rgba(255,240,224,.08)!important}
+/* 아래 버튼: 풀숲 데모 모양(둥근 조이스틱 · 둥근 모서리 버튼) */
+body.map #ctrl{align-items:flex-end;padding:0 4px}
+body.map #ctrl .joy{width:116px!important;height:116px!important;border-radius:50%!important;background:rgba(var(--sl),.5)!important;border:1px solid rgba(255,232,214,.5)!important}
+body.map #ctrl .joy i{display:none}
+body.map #ctrl .joy .knob{width:48px!important;height:48px!important;margin:-24px 0 0 -24px!important;border-radius:50%!important;background:rgba(255,232,214,.92)!important;border:0!important;box-shadow:none!important}
+body.map #ctrl .acts button{width:auto!important;min-width:112px;max-width:none!important;height:54px!important;padding:0 18px!important;flex-direction:row!important;gap:8px!important;border-radius:14px!important;font-size:16px!important;font-weight:600!important;color:#fff3ea!important;background-color:rgba(var(--sl),.86)!important;border:1px solid rgba(255,232,214,.5)!important;box-shadow:none!important}
+body.map #ctrl .acts svg{width:20px!important;height:20px!important}
+body.onb .acts button{border-radius:14px!important;height:54px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important}
+body.onb .acts .ghost{color:#fff3ea!important;border:1px solid rgba(255,232,214,.5)!important;background-color:rgba(var(--sl),.86)!important}
+body.onb .acts .main{color:#33261c!important;border:0!important;background-color:#ffb866!important}
+body.onb .acts .main:disabled{color:rgba(255,243,234,.6)!important;border:1px solid rgba(255,232,214,.3)!important;background-color:rgba(var(--sl),.7)!important}
+.rbs .round,#bBack{border-radius:14px!important}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <div id="poster" aria-hidden="true"><i></i></div>
