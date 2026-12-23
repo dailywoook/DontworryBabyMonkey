@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>말못숭</title>
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.bdd9649901.js">
+<link rel="modulepreload" href="app.5ced7a91dd.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -507,12 +507,9 @@ section.sheet .ago{font-size:14px!important}
 .mb[data-s=mic] .mc{opacity:1;transform:none}.mb:is([data-s=mic],[data-s=busy]) .mor{opacity:0;transform:scale(.5)}
 .mb[data-s=busy]{cursor:default}.mb[data-s=busy] .pg{opacity:1;stroke-dasharray:.25 .75;stroke-dashoffset:0;animation:mbSpin .9s linear infinite}
 @keyframes mbSpin{to{stroke-dashoffset:-1}}
-/* 원숭이 말 */
-.mSay{display:flex;flex-direction:column;gap:4px;margin-top:-6px;word-break:keep-all}
-.mSay small{font-size:14px;line-height:1.45;color:#e6d8c9}
 body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 @media (prefers-reduced-motion:reduce){.mb,.mb *{transition:none!important;animation:none!important}}
-@media (max-height:760px){#shRec{gap:10px!important}#shRec .recBox{gap:6px;margin:0}#shRec .mSay{margin-top:-4px}#shRec .mb{width:64px;height:64px;border-radius:17px}#shRec .mb .ring{width:76px;height:76px}#shRec .mb .mor{inset:14px}#shRec .mb .mc{inset:15px;width:34px;height:34px}#shRec .rcSub{margin-top:2px}#shRec .rcSub button{height:46px!important}#shRec .chips button{height:44px!important}}
+@media (max-height:760px){#shRec{gap:10px!important}#shRec .recBox{gap:6px;margin:0}#shRec .mb{width:64px;height:64px;border-radius:17px}#shRec .mb .ring{width:76px;height:76px}#shRec .mb .mor{inset:14px}#shRec .mb .mc{inset:15px;width:34px;height:34px}#shRec .rcSub{margin-top:2px}#shRec .rcSub button{height:46px!important}#shRec .chips button{height:44px!important}}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
@@ -556,7 +553,6 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 </div>
 <div id="shRec">
 <div class="tags"><span class="ago" id="rcPlace">서현역 광장</span><button type="button" class="lsX" id="rcClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="mSay" aria-live="polite"><small id="rcHint"></small></div>
 <div class="chips" id="chips" role="group" aria-label="목소리 고르기"></div>
 <div class="recBox"><div class="recT"><span id="rcT">00:00</span><small id="rcMax"> / 00:30</small></div><button class="mb" id="rcBtn" data-s="mic" aria-label="녹음 시작"><svg class="ring" viewBox="0 0 88 88" fill="none" aria-hidden="true"><path class="tr" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/><path class="pg" pathLength="1" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/></svg><span class="mor" aria-hidden="true"><i></i><i></i></span><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
 <div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>다시 녹음</button><button class="main" id="rcPlant" disabled>두고 가기</button></div>
@@ -568,6 +564,6 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 <div id="pins"></div>
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
-<script type="module" src="app.bdd9649901.js"></script>
+<script type="module" src="app.5ced7a91dd.js"></script>
 </body>
 </html>
