@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>말못숭</title>
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.8b1ec2a1ad.js">
+<link rel="modulepreload" href="app.bdd9649901.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -476,6 +476,43 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 /* 낮밤 바꾸기: 지금 낮이면 달, 저녁이면 해를 보여 줌 */
 #bEve .su,#bEve.eve .mo{display:none}#bEve.eve .su{display:block}
 .eve0 #poster{background:#3c3b68 url(first-eve.webp) center/cover no-repeat!important}
+
+/* 듣기·녹음 창: 다른 버튼과 같은 둥근 모양 */
+section.sheet{border-radius:24px!important}
+.chips button{border-radius:12px!important;font-weight:500!important}
+.chips button[aria-pressed="true"]{background-color:rgba(255,184,102,.16)!important;color:#ffc98a!important;border:1px solid #ffb866!important;box-shadow:none!important}
+.chips button:not([aria-pressed="true"]),.row2 .ghost,.rcSub .ghost{color:#fff3ea!important;border:1px solid rgba(255,232,214,.4)!important}
+.row2 .ghost,.rcSub button,#rcPlant{border-radius:14px!important;font-weight:600!important;height:52px!important}
+#shListen .row2 button{height:52px!important}
+#shRec .rcSub button{height:52px!important}
+#rcPlant{background-color:#ffb866!important;color:#33261c!important;border:0!important;box-shadow:none!important}
+#rcPlant:disabled{background-color:rgba(255,240,224,.06)!important;color:rgba(255,243,234,.5)!important;border:1px solid rgba(255,232,214,.22)!important}
+.row2 .px{width:20px!important;height:20px!important}.row2 .ghost.on .px{fill:currentColor;filter:none!important}
+.wave i{border-radius:3px;background:rgba(255,240,224,.28)}.wave i.on{background:#ffb866!important;box-shadow:none!important}
+section.sheet .ago{font-size:14px!important}
+#tst{border-radius:14px!important}#tst .tx{word-break:keep-all}#tst small{font-size:13px!important;line-height:1.45}
+/* 재생기 버튼: 마이크 → 일시정지 ↔ 재생으로 모양이 이어지고, 테두리가 진행만큼 차오름 */
+.mb{--p:0;--c:#ffb866;--k:#33261c;position:relative;flex:none;width:76px;height:76px;margin:6px;padding:0;border:0;border-radius:20px;background:var(--c);color:var(--k);cursor:pointer;transition:background-color .28s,color .28s,transform .12s;-webkit-tap-highlight-color:transparent}
+.mb:active{transform:scale(.94)}.mb:focus-visible{outline:2px solid #fff;outline-offset:9px}
+.mb .ring{position:absolute;inset:-6px;width:88px;height:88px;overflow:visible;pointer-events:none}
+.mb .ring path{stroke-width:3;stroke-linecap:round;transition:stroke .28s,opacity .28s,stroke-dashoffset .12s linear}
+.mb .tr{stroke:rgba(255,240,224,.24)}.mb .pg{stroke:var(--c);stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--p));opacity:calc(var(--p)*1000)}
+.mb:is([data-s=mic],[data-s=play],[data-s=busy]) .tr{stroke:var(--c);opacity:.5}
+.mb .mor{position:absolute;inset:18px;transition:opacity .2s,transform .28s cubic-bezier(.3,1.3,.5,1)}
+.mb .mor i{position:absolute;inset:0;background:currentColor;transition:clip-path .28s cubic-bezier(.4,0,.2,1),-webkit-clip-path .28s cubic-bezier(.4,0,.2,1);-webkit-clip-path:var(--cp);clip-path:var(--cp)}
+.mb .mor i:first-child{--cp:polygon(22% 18%,42% 18%,42% 82%,22% 82%)}.mb .mor i:last-child{--cp:polygon(58% 18%,78% 18%,78% 82%,58% 82%)}
+.mb[data-s=play] .mor i:first-child{--cp:polygon(28% 14%,57% 32%,57% 68%,28% 86%)}.mb[data-s=play] .mor i:last-child{--cp:polygon(56% 31.400%,86% 50%,86% 50%,56% 68.600%)}
+.mb .mc{position:absolute;inset:20px;width:36px;height:36px;opacity:0;transform:scale(.5);transition:opacity .2s,transform .28s cubic-bezier(.3,1.3,.5,1)}
+.mb:is([data-s=mic],[data-s=rec],[data-s=busy]){--c:#e2574a;--k:#fff}
+.mb[data-s=mic] .mc{opacity:1;transform:none}.mb:is([data-s=mic],[data-s=busy]) .mor{opacity:0;transform:scale(.5)}
+.mb[data-s=busy]{cursor:default}.mb[data-s=busy] .pg{opacity:1;stroke-dasharray:.25 .75;stroke-dashoffset:0;animation:mbSpin .9s linear infinite}
+@keyframes mbSpin{to{stroke-dashoffset:-1}}
+/* 원숭이 말 */
+.mSay{display:flex;flex-direction:column;gap:4px;margin-top:-6px;word-break:keep-all}
+.mSay small{font-size:14px;line-height:1.45;color:#e6d8c9}
+body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
+@media (prefers-reduced-motion:reduce){.mb,.mb *{transition:none!important;animation:none!important}}
+@media (max-height:760px){#shRec{gap:10px!important}#shRec .recBox{gap:6px;margin:0}#shRec .mSay{margin-top:-4px}#shRec .mb{width:64px;height:64px;border-radius:17px}#shRec .mb .ring{width:76px;height:76px}#shRec .mb .mor{inset:14px}#shRec .mb .mc{inset:15px;width:34px;height:34px}#shRec .rcSub{margin-top:2px}#shRec .rcSub button{height:46px!important}#shRec .chips button{height:44px!important}}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
@@ -514,14 +551,15 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 <div class="tags"><span class="ago" id="lsAgo">3일 전</span><button type="button" class="lsX" id="lsClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="wave" id="wave" aria-hidden="true"></div>
 <div class="tm"><span id="lsT">0:00</span><span id="lsEnd">0:19</span></div>
-<div class="ctl"><button class="ic2" id="lsPrev" aria-label="이전 이야기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 19L9 12l10-7v14z"/><path d="M5 5v14"/></svg></button><button class="play" id="lsPlay" aria-label="재생"></button><button class="ic2" id="lsNext" aria-label="다음 이야기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7V5z"/><path d="M19 5v14"/></svg></button></div>
-<div class="row2"><button class="ghost" id="lsLike"><svg class="px" viewBox="0 0 9 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v1H1zM6 0h2v1H6zM0 1h4v1H0zM5 1h4v1H5zM0 2h9v2H0zM1 4h7v1H1zM2 5h5v1H2zM3 6h3v1H3zM4 7h1v1H4z"/></svg><span>공감</span></button><button class="ghost" id="lsReport"><svg class="px" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h1v9H1zM2 0h5v1H2zM2 1h6v1H2zM2 2h7v1H2zM2 3h6v1H2zM2 4h5v1H2z"/></svg><span>신고</span></button></div>
+<div class="ctl"><button class="ic2" id="lsPrev" aria-label="이전 이야기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 19L9 12l10-7v14z"/><path d="M5 5v14"/></svg></button><button class="mb" id="lsPlay" data-s="play" aria-label="재생"><svg class="ring" viewBox="0 0 88 88" fill="none" aria-hidden="true"><path class="tr" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/><path class="pg" pathLength="1" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/></svg><span class="mor" aria-hidden="true"><i></i><i></i></span></button><button class="ic2" id="lsNext" aria-label="다음 이야기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 7-10 7V5z"/><path d="M19 5v14"/></svg></button></div>
+<div class="row2"><button class="ghost" id="lsLike"><svg class="px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 20 9.2C20 15 12 20 12 20z"/></svg><span>공감</span></button><button class="ghost" id="lsReport"><svg class="px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 5h11l-2.5 3.8L17 12.500H6"/></svg><span>신고</span></button></div>
 </div>
 <div id="shRec">
 <div class="tags"><span class="ago" id="rcPlace">서현역 광장</span><button type="button" class="lsX" id="rcClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div class="chips" id="chips" role="group" aria-label="변조 방식"></div>
-<div class="recBox"><div class="recT"><span id="rcT">00:00</span><small> / 00:30</small></div><button class="rec" id="rcBtn" aria-label="녹음 시작"><i></i></button></div>
-<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>들어보기</button><button class="main" id="rcPlant" disabled>두고 가기</button></div>
+<div class="mSay" aria-live="polite"><small id="rcHint"></small></div>
+<div class="chips" id="chips" role="group" aria-label="목소리 고르기"></div>
+<div class="recBox"><div class="recT"><span id="rcT">00:00</span><small id="rcMax"> / 00:30</small></div><button class="mb" id="rcBtn" data-s="mic" aria-label="녹음 시작"><svg class="ring" viewBox="0 0 88 88" fill="none" aria-hidden="true"><path class="tr" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/><path class="pg" pathLength="1" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/></svg><span class="mor" aria-hidden="true"><i></i><i></i></span><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
+<div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>다시 녹음</button><button class="main" id="rcPlant" disabled>두고 가기</button></div>
 </div>
 </section>
 <p class="note" id="note" hidden></p>
@@ -530,6 +568,6 @@ body.map #ctrl .acts #bPlant svg{width:28px!important;height:28px!important}
 <div id="pins"></div>
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
-<script type="module" src="app.8b1ec2a1ad.js"></script>
+<script type="module" src="app.bdd9649901.js"></script>
 </body>
 </html>
