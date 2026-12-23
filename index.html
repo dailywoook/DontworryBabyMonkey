@@ -510,6 +510,24 @@ section.sheet .ago{font-size:14px!important}
 body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 @media (prefers-reduced-motion:reduce){.mb,.mb *{transition:none!important;animation:none!important}}
 @media (max-height:760px){#shRec{gap:10px!important}#shRec .recBox{gap:6px;margin:0}#shRec .mb{width:64px;height:64px;border-radius:17px}#shRec .mb .ring{width:76px;height:76px}#shRec .mb .mor{inset:14px}#shRec .mb .mc{inset:15px;width:34px;height:34px}#shRec .rcSub{margin-top:2px}#shRec .rcSub button{height:46px!important}#shRec .chips button{height:44px!important}}
+
+/* 이용 동의와 안내 */
+#shOk,#shInfo{display:flex;flex-direction:column;gap:14px}#shOk[hidden],#shInfo[hidden]{display:none}
+.okT{margin:0;font-size:19px;font-weight:500;line-height:1.4;color:#fff6ec}
+.okR{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border:1px solid rgba(255,232,214,.4);border-radius:14px;background:rgba(255,240,224,.06);color:#fff3ea;font-size:15px;line-height:1.4;cursor:pointer}
+.okR+.okR{margin-top:-4px}
+.okR input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:1.5px solid rgba(255,232,214,.7);border-radius:7px;background:center/16px no-repeat}
+.okR input:checked{background-color:#ffb866;border-color:#ffb866;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2333261c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500l3.200 3.200L13 4.800'/%3E%3C/svg%3E")}
+.okR input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.okP{margin:0;font-size:14px;line-height:1.55;color:#e6d8c9;word-break:keep-all}
+#shOk .rcSub button{flex:1 1 0;height:52px!important;padding:0!important;font-size:15px!important}
+#okGo{background:#ffb866!important;color:#33261c!important;border:0!important}#okGo:disabled{background:rgba(255,240,224,.06)!important;color:rgba(255,243,234,.5)!important;border:1px solid rgba(255,232,214,.22)!important}
+.infoL{align-self:center;min-height:44px;margin:-8px 0 -14px;padding:0 12px;border:0;background:none;color:#cfc3b6;font:400 13px 'IBM Plex Sans KR','Noto Sans KR',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.infoL:disabled{opacity:.4}
+.info{max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:4px;word-break:keep-all;outline-offset:4px}
+.info h3{margin:18px 0 4px;font-size:15px;font-weight:600;line-height:1.4;color:#ffc98a}.info h3:first-child{margin-top:0}.info p{margin:0;font-size:15px;line-height:1.6;color:#f3e8dc}.info a{color:#ffc98a}.info em{font-style:normal;color:#ffc98a}
+#okGo{box-shadow:none!important}
+#shListen .infoL{display:block;margin:4px auto -14px}
+.note{margin:-4px 0 -6px;text-align:center;font-size:13px;line-height:1.5;color:#cfc3b6;word-break:keep-all}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
@@ -556,6 +574,7 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 <div class="chips" id="chips" role="group" aria-label="목소리 고르기"></div>
 <div class="recBox"><div class="recT"><span id="rcT">00:00</span><small id="rcMax"> / 00:30</small></div><button class="mb" id="rcBtn" data-s="mic" aria-label="녹음 시작"><svg class="ring" viewBox="0 0 88 88" fill="none" aria-hidden="true"><path class="tr" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/><path class="pg" pathLength="1" d="M44 2H62A24 24 0 0 1 86 26V62A24 24 0 0 1 62 86H26A24 24 0 0 1 2 62V26A24 24 0 0 1 26 2Z"/></svg><span class="mor" aria-hidden="true"><i></i><i></i></span><svg class="mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
 <div class="rcSub"><button type="button" class="ghost" id="rcPrev" hidden>다시 녹음</button><button class="main" id="rcPlant" disabled>두고 가기</button></div>
+<p class="note">만 14세 이상 · 바꾼 목소리가 모두에게 공개돼요</p>
 </div>
 </section>
 <p class="note" id="note" hidden></p>
