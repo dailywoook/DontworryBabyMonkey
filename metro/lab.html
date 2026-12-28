@@ -540,6 +540,9 @@ body:not(.map) #bBrush{display:none!important}body.sheet #bBrush{visibility:hidd
 #l1{max-width:calc(100vw - 254px)}
 body.wc.map .fade,body.wc.map #dimT{opacity:.0!important}body.wc.map #dimB{opacity:.35!important}
 body.wc.map:not(.eve) #head h1{color:#40305f!important}body.wc.map:not(.eve) #head p{color:#5b4a7c!important}body.wc:not(.eve) #osm{color:rgba(64,48,95,.85)}
+
+#fList li.h{padding:18px 4px 10px;font-size:14px;color:#ffd59a}#fList li.g{display:inline-block;width:calc((100% - 24px)/3);margin:0 12px 16px 0;vertical-align:top}#fList li.g.e{margin-right:0}#fList li.g button{display:block;width:100%;min-height:0;padding:0;border:0;text-align:left;font-size:14px;line-height:1.35;word-break:keep-all}
+#fList li.g .mk{display:block;width:100%;aspect-ratio:1;border-radius:12px;margin-bottom:6px;background:#3a3150 url(marks.webp) 0 0/700% 700%}#fList li.g small{display:block;margin:1px 0 0;font-size:12px}#fList li.g button:active .mk{opacity:.7}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
@@ -598,5 +601,5 @@ body.wc.map:not(.eve) #head h1{color:#40305f!important}body.wc.map:not(.eve) #he
 <button id="bBack" aria-label="이전 단계로" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
 <div id="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
-<div id="find" role="dialog" aria-modal="true" aria-label="동네 찾기" hidden><div class="top"><input id="fIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="역 이름이나 동네" aria-label="역 이름이나 동네"><button id="fX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ul id="fList"></ul></div>
-<script type="module" src="app.96f5926c1b.js"></script></body></html>
+<div id="find" role="dialog" aria-modal="true" aria-label="동네 찾기" hidden><div class="top"><input id="fIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="명소, 역 이름, 동네" aria-label="명소, 역 이름, 동네"><button id="fX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ul id="fList"></ul></div>
+<script type="module" src="app.414c4d0553.js"></script></body></html>
