@@ -535,6 +535,11 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 #fList button:focus-visible,#fX:focus-visible{outline:2px solid #ffd59a;outline-offset:-2px}#fList small{margin-left:auto;font-size:13px;color:rgba(247,239,230,.68)}#fList p{padding:20px 16px;margin:0;font-size:15px;line-height:1.5;color:rgba(247,239,230,.8)}
 
 #l1{max-width:calc(100vw - 196px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+body:not(.map) #bBrush{display:none!important}body.sheet #bBrush{visibility:hidden}#bBrush[aria-pressed=true]{color:#ffd59a}
+#l1{max-width:calc(100vw - 254px)}
+body.wc.map .fade,body.wc.map #dimT{opacity:.0!important}body.wc.map #dimB{opacity:.35!important}
+body.wc.map:not(.eve) #head h1{color:#40305f!important}body.wc.map:not(.eve) #head p{color:#5b4a7c!important}body.wc:not(.eve) #osm{color:rgba(64,48,95,.85)}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1"||(v!=="0"&&(h>=18||h<6)))document.documentElement.classList.add("eve0")}catch(e){}</script>
@@ -550,6 +555,7 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 <span class="chip" id="chip" hidden>미리보기</span>
 <div class="rbs" id="rbs">
 <button id="bFind" class="round" type="button" aria-label="동네 찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+<button id="bBrush" class="round" type="button" aria-label="수채 그림체로 바꾸기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6c3.4 4 5.6 6.8 5.6 10a5.6 5.6 0 0 1-11.2 0c0-3.2 2.2-6 5.6-10z"/><path d="M9.4 14.2a2.8 2.8 0 0 0 2.6 2.6"/></svg></button>
 <button id="bEve" class="round" type="button" aria-label="저녁으로 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg></button><button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 </header>
@@ -593,4 +599,4 @@ body.onb #head h1,body.onb #head p{font-size:min(34px,8.3vw)!important}
 
 <div id="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 <div id="find" role="dialog" aria-modal="true" aria-label="동네 찾기" hidden><div class="top"><input id="fIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="역 이름이나 동네" aria-label="역 이름이나 동네"><button id="fX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ul id="fList"></ul></div>
-<script type="module" src="app.3ea0ea4f13.js"></script></body></html>
+<script type="module" src="app.5964080ff6.js"></script></body></html>
