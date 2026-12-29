@@ -3814,18 +3814,18 @@ float mk(vec2 u){return 1.-clamp(texture2D(a,u).a,0.,1.);}
 void main(){float m=step(.5,mk(v)),B=bs*mix(1.,.6,m);vec2 c=floor(v*size/B),s=B/size,u=(c+.5)*s;float Z=z(u),C=co(Z,v);
  vec3 o=g(v),p=.25*(g(u+s*.22)+g(u-s*.22)+g(u+s*vec2(.22,-.22))+g(u+s*vec2(-.22,.22)));
  if(m>.5)Z=z(v);float th=mix(.42+Z*.0045,.20,step(.5,m)),e=0.;for(int i=0;i<4;i++){vec2 w=i<1?vec2(s.x,0.):i<2?vec2(-s.x,0.):i<3?vec2(0.,-s.y):vec2(0.,s.y);e=max(e,step(th,z(u+w)-Z)*(m>.5?step(.5,mk(u+w)):1.));}
- p*=1.-e*.26*(1.-m);p=floor(p*18.+.5)/18.;o=mix(o,p,min(1.,amt*(1.+.12*m)));
+ p*=1.-e*.26*(1.-m);p=floor(p*18.+.5)/18.;o=mix(o,p,amt*(1.-m));
  vec3 b=vec3(0.),h=vec3(0.);for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.),t=float(i)*2.39996;vec2 q=vec2(cos(t),sin(t))*r;b+=g(v+q*px*(1.2+13.4*C));vec3 w=g(v+q*px*26.);h+=w*smoothstep(.62,1.05,dot(w,vec3(.3,.55,.15)));}
  b/=20.;h/=20.;o=mix(o,b,smoothstep(.04,.42,C)*(1.-m));
  o=1.-(1.-min(o,vec3(1.)))*(1.-h*vec3(.62,.50,.50)*mix(1.,1.25,ev));                       // 밝은 곳이 번짐
  float L=dot(o,vec3(.3,.55,.15));o=mix(vec3(L),o,1.24);o=mix(o,o*o*(3.-2.*o),.42);
  o=mix(o,vec3(.93,.80,.86),(1.-ev*.8)*(.035+.18*C));                                        // 가장자리는 뽀얗게
  o+=mix(vec3(.030,.012,.055),vec3(.0),smoothstep(0.,.45,L));                              // 그늘은 보랏빛
- vec2 q=v*size/bs;q.x+=.5*mod(floor(q.y),2.);vec2 n=fract(q)-.5;float dt=smoothstep(.62,.30,length(n));o*=mix(1.,mix(.86,1.05,dt),amt*(1.-.45*C*(1.-m))*(1.-.15*m));
+ vec2 q=v*size/bs;q.x+=.5*mod(floor(q.y),2.);vec2 n=fract(q)-.5;float dt=smoothstep(.62,.30,length(n));o*=mix(1.,mix(.86,1.05,dt),amt*(1.-.45*C)*(1.-m));
  // 원숭이 둘레: 어두운 선 없이 얇은 밝은 띠만
  float lw=clamp(70./f,1.1,1.8),e1=0.;for(int i=0;i<12;i++){float t=float(i)*.5236;vec2 w=vec2(cos(t),sin(t))*px;e1=max(e1,mk(v+w*lw));}
  o=mix(o,vec3(1.,.97,.90),e1*(1.-m)*.38);
- o*=1.-.16*dot(v-.5,v-.5)*2.;gl_FragColor=vec4(o,1.);}`,{...postU,ev:U.ev,bs:{value:2},amt:{value:.85}}),pinkOf=g=>{let n=g.clone(),a=n.getAttribute("ac").clone();for(let i=0;i<a.count;i++){let r=a.getX(i),q=a.getY(i);if(q>r*1.05){let l=min(1.25,q*2.1);a.setXYZ(i,min(.98,.8*l+.06),min(.6,.23*l+.02),min(.6,.25*l+.03))}}return n.setAttribute("ac",a),n},DN=72,slabMat=painter({vary:"0.",head:`varying vec2 vT;
+ o*=1.-.16*dot(v-.5,v-.5)*2.;gl_FragColor=vec4(o,1.);}`,{...postU,ev:U.ev,bs:{value:2},amt:{value:(q=>q?min(100,+q[1])/100:.85)(/fx=(\d+)/.exec(location.hash))}}),pinkOf=g=>{let n=g.clone(),a=n.getAttribute("ac").clone();for(let i=0;i<a.count;i++){let r=a.getX(i),q=a.getY(i);if(q>r*1.05){let l=min(1.25,q*2.1);a.setXYZ(i,min(.98,.8*l+.06),min(.6,.23*l+.02),min(.6,.25*l+.03))}}return n.setAttribute("ac",a),n},DN=72,slabMat=painter({vary:"0.",head:`varying vec2 vT;
 `,emit:"+diffuseColor.rgb*mix(vec3(.62,.50,.40),vec3(.10,.09,.13),ev)",diffuse:"{float U1=dio.z*.24/8.,y0=vT.x-vWP.y,dp=y0/U1;vec2 sq=floor(vec2(vWP.x+vWP.z,vWP.y)/(U1*.5));float sh=h21(sq*.37+2.);dp+=(sh-.5)*.7;vec3 so=dp<1.1?(vT.y>1.5?vec3(.16,.46,.58):vT.y>.5?vec3(.21,.20,.25):vec3(.31,.50,.14)):dp<2.2&&vT.y>1.5?vec3(.12,.36,.50):dp<1.8&&vT.y>.5&&vT.y<1.5?vec3(.55,.47,.40):dp<4.6?vec3(.50,.32,.19):vec3(.38,.24,.16);if(dp>2.4&&sh>.90)so=vec3(.56,.50,.46);if(dp>2.4&&sh<.12)so*=.80;diffuseColor.rgb=so;}"});slabMat.userData.vhead="attribute vec2 tk;varying vec2 vT;",slabMat.userData.vbody="vT=tk;";let slab=(()=>{let g=new BufferGeometry,n=(DN+1)*4*2,ix=[];for(let k of["position","normal"])g.setAttribute(k,new BufferAttribute(new Float32Array(n*3),3));g.setAttribute("tk",new BufferAttribute(new Float32Array(n*2),2));for(let s=0;s<4;s++)for(let i=0;i<DN;i++){let a=(s*(DN+1)+i)*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);let m=new Mesh(g,slabMat);return m.frustumCulled=!1,m.visible=!1,scene.add(m),m})(),slabAt="",showAt=[0,0,-1e4],showD=()=>{let T=Math.tan(camera.fov*Math.PI/360);return max(showM.S*1.33/(T*camera.aspect*.86),(showM.S*1.1+showM.h*.5)/(T*.8))},inDio=(x,z,m=0)=>!U.dio.value.w||max(abs(x-U.dio.value.x),abs(z-U.dio.value.y))<U.dio.value.z+m;for(let m of[haloMat,lampPts.material])m&&(m.onBeforeCompile=q=>{q.uniforms.dio=U.dio,q.vertexShader=`varying vec3 vDP;
 `+q.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
 {vec4 dq=vec4(transformed,1.);
