@@ -556,6 +556,8 @@ html,body{height:100lvh!important;overflow:hidden}body{position:relative}
 #stage,#poster,#dimB{position:absolute!important}
 #stage,#poster{top:0;left:0;right:0;bottom:auto;height:100lvh}
 #dimB{bottom:0!important}
+/* 맨 아래는 바탕색까지 그라데이션으로 이어지게: 사파리가 주소창 뒤를 바탕색으로 칠해도 경계가 안 보임 */
+#dimB{height:270px!important;background:linear-gradient(0deg,rgb(var(--sl)) 0%,rgba(var(--sl),.88) 16%,rgba(var(--sl),.62) 34%,rgba(var(--sl),.34) 54%,rgba(var(--sl),.12) 76%,rgba(var(--sl),0) 100%)!important}
 </style>
 <div id="stl" role="group" aria-label="그림체" hidden></div>
 <div id="stage" aria-hidden="true"></div>
