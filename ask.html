@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c3036">
+<meta name="robots" content="noindex">
+<title>말못숭 써 본 소감</title>
+<meta name="description" content="3분이면 끝나는 질문 8개">
+<meta property="og:title" content="말못숭, 써 보니 어땠어요?">
+<meta property="og:description" content="질문 8개, 3분이면 끝나요">
+<meta property="og:image" content="https://dailywoook.github.io/DontworryBabyMonkey/og.jpg">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+html{background:#2c3036;scroll-padding-bottom:130px;-webkit-text-size-adjust:100%}
+body{margin:0;color:#fff1dc;font:400 16px/1.55 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 120px)}
+h1{margin:0;font-size:30px;line-height:1.3;font-weight:500}
+.lead{margin:10px 0 0;color:#d5cabd}
+fieldset{margin:36px 0 0;padding:0;border:0;min-width:0}
+legend{padding:0;font-size:18px;line-height:1.45;font-weight:500}
+legend i{font-style:normal;color:#ffb45a;margin-right:6px}
+.help{margin:4px 0 0;font-size:14px;color:#d5cabd}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.opts label{position:relative;display:block;cursor:pointer}
+.opts input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;min-height:46px;padding:8px 16px;border:1px solid rgba(255,232,214,.4);border-radius:14px}
+.opts input:checked+span{background:#ffb45a;border-color:#ffb45a;color:#24160a}
+.opts input:focus-visible+span,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+input[type=text],input[type=number]{display:block;width:100%;height:50px;margin-top:14px;padding:0 14px;color:#fff1dc;background:rgba(255,240,224,.08);border:1px solid rgba(255,232,214,.4);border-radius:14px;font:inherit;font-size:16px}
+input[type=number]{width:120px}
+input::placeholder{color:#beb3a7}
+input[type=text]:focus,input[type=number]:focus{outline:0;border-color:#ffb45a}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(env(safe-area-inset-bottom) + 14px);background:#2c3036;border-top:1px solid rgba(255,232,214,.16)}
+.bar div{max-width:480px;margin:0 auto}
+button{width:100%;min-height:54px;border:0;border-radius:14px;background:#ffb45a;color:#24160a;font:500 17px 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif;cursor:pointer}
+button:active{transform:scale(.98)}
+#msg{margin:8px 0 0;min-height:21px;font-size:14px;line-height:21px;text-align:center;color:#ffc98a}
+#out{display:none;width:100%;height:220px;margin-top:28px;padding:14px;color:#fff1dc;background:rgba(255,240,224,.08);border:1px solid #ffb45a;border-radius:14px;font:inherit;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>써 보니 어땠어요?</h1>
+<p class="lead">질문 8개, 3분이면 끝나요. 별로면 별로라고 해 주는 게 제일 도움 돼요. 이름은 묻지 않아요.</p>
+<form id="f" autocomplete="off">
+<fieldset><legend><i>1</i>다른 친구에게 한 줄로 말한다면?</legend><input type="text" name="q1" maxlength="80" aria-label="한 줄 소개" placeholder="이거 뭐 하는 앱이냐면"></fieldset>
+<fieldset><legend><i>2</i>이야기를 몇 개 들었어요?</legend><p class="help" id="h2">듣기 창 맨 아래 “지금까지 몇 개 들었어요”에 나와요.</p><input type="number" name="q2" min="0" max="999" inputmode="numeric" aria-label="들은 개수" placeholder="0"></fieldset>
+<fieldset><legend><i>3</i>기억나는 이야기가 있어요?</legend><input type="text" name="q3" maxlength="80" aria-label="기억나는 이야기" placeholder="없으면 비워 두세요"></fieldset>
+<fieldset><legend><i>4</i>제일 재밌던 건요?</legend><div class="opts" data-q="q4" data-t="radio" data-o="남의 이야기 듣기|원숭이로 걷기|내 목소리 남기기|그림 구경|없었어요"></div></fieldset>
+<fieldset><legend><i>5</i>“이거 뭐지?” 하고 멈칫한 곳은요?</legend><p class="help">여러 개 골라도 돼요.</p><div class="opts" data-q="q5" data-t="checkbox" data-o="첫 화면|동네 고르기|지도|듣기|녹음|없었어요"></div></fieldset>
+<fieldset><legend><i>6</i>목소리를 남겼어요? 안 남겼다면 왜요?</legend><div class="opts" data-q="q6" data-t="radio" data-o="남겼어요|할 말이 없어서|부끄러워서|누가 알아볼까 봐|버튼을 못 봐서|귀찮아서"></div></fieldset>
+<fieldset><legend><i>7</i>보내 주고 싶은 사람이 있어요?</legend><p class="help">이름 말고 “회사 동기”처럼 적어 주세요.</p><input type="text" name="q7" maxlength="80" aria-label="보내 주고 싶은 사람과 이유" placeholder="누구에게, 왜요? 없으면 비워 두세요"></fieldset>
+<fieldset><legend><i>8</i>폰에서 잘 돌아갔어요?</legend><div class="opts" data-q="q8" data-t="checkbox" data-o="잘 됐어요|버벅였어요|뜨거웠어요|소리가 안 났어요|녹음이 안 됐어요"></div><input type="text" name="q8m" maxlength="40" aria-label="폰 기종" placeholder="폰 기종 (예: 아이폰 15)"></fieldset>
+</form>
+<textarea id="out" readonly aria-label="내 답"></textarea>
+</main>
+<div class="bar"><div><button type="button" id="go">답 복사하기</button><p id="msg" role="status"></p></div></div>
+<script>
+const f = document.getElementById('f'), msg = document.getElementById('msg'), out = document.getElementById('out'), go = document.getElementById('go');
+const LS = {get: k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+document.querySelectorAll('.opts').forEach(d => { const {q, t, o} = d.dataset; o.split('|').forEach(v => { const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'); i.type = t; i.name = q; i.value = v; s.textContent = v; l.append(i, s); d.append(l); }); });
+// 쓰다가 나갔다 와도 남아 있게(이 휴대폰에만)
+const read = () => { const r = {}; for (const [k, v] of new FormData(f)) (r[k] ||= []).push(v); return r; }, old = LS.get('mm-ask') || {};
+f.querySelectorAll('input').forEach(i => { const v = old[i.name]; if (!v) return; if (i.type === 'radio' || i.type === 'checkbox') i.checked = v.includes(i.value); else i.value = v[0]; });
+// 같은 브라우저에서 앱을 썼으면 들은 개수를 채워 둠
+const heard = LS.get('mm-heard'), own = LS.get('mm-own') || [], n = Array.isArray(heard) ? heard.filter(k => !own.includes(k)).length : 0;
+if (n && !f.q2.value) { f.q2.value = n; document.getElementById('h2').textContent = '이 휴대폰에 적힌 숫자를 넣어 뒀어요. 다르면 고쳐 주세요.'; }
+// "없었어요"와 "잘 됐어요"는 다른 답과 같이 고를 수 없게
+f.addEventListener('change', e => { const i = e.target; if (i.type === 'checkbox' && i.checked) { const solo = ['없었어요', '잘 됐어요']; f.querySelectorAll(`input[name=${i.name}]`).forEach(j => { if (j !== i && (solo.includes(i.value) || solo.includes(j.value))) j.checked = false; }); } });
+f.addEventListener('input', () => { LS.set('mm-ask', read()); go.textContent = '답 복사하기'; msg.textContent = ''; out.style.display = 'none'; });
+f.addEventListener('submit', e => e.preventDefault());
+const T = ['한 줄', '들은 개수', '기억나는 이야기', '재밌던 것', '멈칫한 곳', '남겼나', '보내고 싶은 사람', '폰'];
+function text() { const r = read(), g = k => (r[k] || []).map(s => s.trim()).filter(Boolean).join(', '); return '말못숭 써 본 소감\n' + T.map((t, i) => { let v = g('q' + (i + 1)); if (i === 7) v = [v, g('q8m')].filter(Boolean).join(' / '); return `${i + 1}. ${t}: ${v || '-'}`; }).join('\n'); }
+go.addEventListener('click', async () => {
+  const r = read(), some = Object.entries(r).some(([k, v]) => k !== 'q2' && v.some(s => s.trim()));
+  if (!some) { msg.textContent = '하나라도 답해 주면 복사할 수 있어요'; return; }
+  const t = text(); let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { out.style.display = 'block'; out.value = t; out.focus(); out.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+  if (ok) { go.textContent = '복사했어요'; msg.textContent = '초대한 친구에게 붙여 넣어 보내 주세요'; } else { msg.textContent = '위 글을 길게 눌러 복사해 주세요'; out.scrollIntoView({block: 'center'}); }
+});
+</script>
+</body>
+</html>
