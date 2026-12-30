@@ -564,6 +564,12 @@ body.sheet #first{display:none!important}
 @media (max-width:350px){body.map #head h1{font-size:24px!important}}
 #regs{display:flex;gap:8px;width:100%}#regs button{flex:1!important;min-width:0;padding:0 4px!important}
 body.asking #bListen,body.asking #bPlant{display:none!important}
+
+/* 2026-12-30 아이폰 사파리 아래 주소창 뒤까지 장면 채우기: iOS 26은 fixed 요소를 주소창 위에서 잘라 버려서 absolute로 깖 */
+html,body{height:100lvh!important;overflow:hidden}body{position:relative}
+#stage,#poster,#dimB{position:absolute!important}
+#stage,#poster{top:0;left:0;right:0;bottom:auto;height:100lvh}
+#dimB{bottom:0!important}
 </style>
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(v==="1")document.documentElement.classList.add("eve0")}catch(e){}</script>

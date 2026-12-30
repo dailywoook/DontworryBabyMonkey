@@ -550,6 +550,12 @@ body.wc.map:not(.eve) #head h1,body.wc.map:not(.eve) #head p,body.wc:not(.eve) #
 
 /* 명소 하나만 보기 */
 body.show .ui,body.show #head,body.show .joy,body.show #card,body.show .dim,body.show .rbs,body.show #ctrl,body.show .fade,body.show .lmk,body.show .rb,body.show .me{display:none!important}
+
+/* 2026-12-30 아이폰 사파리 아래 주소창 뒤까지 장면 채우기: iOS 26은 fixed 요소를 주소창 위에서 잘라 버려서 absolute로 깖 */
+html,body{height:100lvh!important;overflow:hidden}body{position:relative}
+#stage,#poster,#dimB{position:absolute!important}
+#stage,#poster{top:0;left:0;right:0;bottom:auto;height:100lvh}
+#dimB{bottom:0!important}
 </style>
 <div id="stl" role="group" aria-label="그림체" hidden></div>
 <div id="stage" aria-hidden="true"></div>
