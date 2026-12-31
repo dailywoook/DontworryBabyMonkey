@@ -19,7 +19,7 @@
 <meta property="og:url" content="https://dailywoook.github.io/DontworryBabyMonkey/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.53de9a5729.js">
+<link rel="modulepreload" href="app.923d5280e2.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -27,7 +27,7 @@
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#070f2a;--ink:#e9eeff;--mute:#a9b8e2;--amber:#ffb45a;--px:'IBM Plex Sans KR','Noto Sans KR',sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -551,6 +551,63 @@ body.onb #head h1,body.onb #head p{word-break:keep-all}
 <div id="stage" aria-hidden="true"></div>
 <script>try{const v=localStorage.getItem("mm-eve"),h=new Date().getHours();if(!/show=/.test(location.hash)&&v==="1")document.documentElement.classList.add("eve0")}catch(e){}</script>
 <div id="poster" aria-hidden="true"><i></i></div>
+<style>
+#pk{--H:100svh;--w:min(74vw,320px,calc(var(--H)*.54*.74));position:fixed;inset:0;z-index:70;color:#fff3ea;font:300 16px/1.6 'IBM Plex Sans KR','Noto Sans KR',sans-serif;-webkit-user-select:none;user-select:none;transition:opacity .45s;background:#04060a;touch-action:pan-x}
+#pk [hidden],#pk[hidden]{display:none!important}
+#pk.off{opacity:0;pointer-events:none}
+#pkSoft{position:absolute;left:-4%;top:-4%;width:108%;height:108%;filter:blur(6px) brightness(.3) saturate(1.1);pointer-events:none}
+#pkPop{position:absolute;inset:0 0 auto;height:var(--H);min-height:min(540px,100%);display:flex;flex-direction:column;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:transform .45s cubic-bezier(.2,.7,.2,1);max-width:520px;margin:0 auto;box-sizing:border-box}
+#pk.kb #pkPop{min-height:0}
+#pk.off #pkPop{transform:scale(1.04)}
+#pk .hd{padding:0 24px;text-align:center;min-height:40px}
+#pk h2{margin:0;font-size:22px;line-height:1.35;font-weight:600;outline:0}
+#pkWhy{font-size:15px;margin:-6px 24px 14px;text-align:center;color:#f0dfd2}#pkWhy:empty{display:none}
+#pkQ{width:100%;height:48px;font:300 16px 'IBM Plex Sans KR',sans-serif;color:#fff3ea;background:rgba(255,232,214,.17);border:1px solid rgba(255,232,214,.25);border-radius:14px;padding:0 16px;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+#pkQ::placeholder{color:#d9c8bd}#pkQ::-webkit-search-cancel-button{display:none}
+#pkPg{position:relative;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:14px calc(50% - var(--w)/2) 18px;height:calc(var(--w)/.74 + 32px);flex:none;align-items:center;box-sizing:border-box}
+#pkPg::-webkit-scrollbar{display:none}
+#pk button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pk .cd{position:relative;flex:0 0 var(--w);height:calc(var(--w)/.74);padding:0;border:0;scroll-snap-align:center;border-radius:24px;overflow:hidden;background:#4a3a56;text-align:left;color:#fff;box-shadow:0 6px 12px rgba(10,8,22,.4);will-change:transform}
+#pk .cd i{position:absolute;inset:0;background:50%/cover}
+#pk .cd span{position:absolute;inset:0 0 auto;padding:18px 20px 56px;background:linear-gradient(rgba(28,22,48,.82),rgba(28,22,48,.5) 50%,rgba(28,22,48,0));word-break:keep-all}
+#pk .cd strong{display:block;font-size:25px;line-height:1.3;font-weight:600}#pk .cd small{display:block;font-size:15px;font-weight:400;color:#ffe8d6}
+#pk .cd u{position:absolute;inset:0;background:#1c1630;opacity:.55}
+#pk .cd::after{content:"";position:absolute;inset:0;border-radius:24px;border:2px solid #a89488;opacity:var(--on,0)}
+#pk .no{margin:auto;font-size:16px;text-align:center}
+#pkDt{display:flex;justify-content:center;gap:7px;height:6px;margin-bottom:18px;flex:none}
+#pkDt i{width:6px;height:6px;border-radius:3px;background:#ffe8d6;opacity:.4;transition:width .25s,opacity .25s}#pkDt i.on{width:18px;opacity:1}
+#pk .bt{padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pkGo{grid-column:1/-1;min-height:54px;border:0;border-radius:14px;background:#ffb45a;color:#24160a;font-weight:600;font-size:17px}#pkGo:disabled{opacity:.4}
+#pk .bt .s{min-height:48px;border-radius:14px;border:1px solid rgba(255,232,214,.2);background:rgba(255,232,214,.17);color:#fff3ea;font-weight:400;font-size:15px;padding:0 6px}
+#pk.kb .bt .s,#pk.kb #pkDt{display:none}
+#pk :focus-visible{outline:3px solid #ffb45a;outline-offset:2px}#pk .cd:focus-visible{outline-offset:-6px}#pk h2:focus-visible{outline:0}
+body.pk-busy .ui,body.pk-busy #pins,body.pk-busy #bBack,body.pk-busy .lmk,body.pk-busy .dim,body.pk-busy #veil,body.pk-busy #osm,body.pk-busy #tst{opacity:0!important;pointer-events:none!important}
+body.pk-on #bBack{z-index:80}
+#wk{position:fixed;inset:0;z-index:75;background:#000;pointer-events:auto}#wk[hidden]{display:none}
+#wk div{position:absolute;overflow:hidden}#wk div div{position:absolute;overflow:visible;inset:0 auto auto 0;width:800%;height:800%}
+#wk img{display:block;width:100%;height:100%}
+@media(max-height:640px){#pk .hd{min-height:34px}#pkDt{margin-bottom:10px}#pkGo{min-height:48px}}
+@media(prefers-reduced-motion:reduce){#pk,#pkPop{transition:none!important}}
+
+/* 넓은 화면: 옆 카드가 뚝 잘리지 않게 */
+@media(min-width:520px){#pkPg{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+</style>
+<div id="wk" aria-hidden="true" hidden></div>
+<script>
+// 로딩 원숭이: 앱이 켜지는 동안에도 움직이도록 그림 한 장(8x8칸)을 넘겨서 돌면서 걷게 함
+window.WK=(()=>{const w=document.getElementById("wk"),T=2688;let y=null,tm=0;
+const BOX={h:.13,cy:.3975};
+const o={src:e=>(window.__PKU||(x=>x))(e?"walk-eve.webp":"walk.webp"),
+ show(p,e,still,one){o.hide();const s=document.getElementById("stage").getBoundingClientRect(),W=s.width,H=s.height,r=W/H,k=92/(r<.8?92:r<1.3?78:66),b=BOX.h*H*k,cy=.44*H+(BOX.cy-.44)*H*k;
+  const f=document.createElement("div"),v=document.createElement("div"),x=document.createElement("div"),i=new Image;f.style.cssText=`width:${b}px;height:${b}px;left:${W/2-b/2}px;top:${s.top+cy-b/2}px`;
+  x.style.cssText="width:100%;height:100%";i.decoding="sync";if(one){f.style.background=`url(${one}) 0 0/100% 100%`;i.style.visibility="hidden";i.onload=()=>i.decode().catch(()=>{}).then(()=>{i.style.visibility="";f.style.background=""})}i.src=o.src(e);x.append(i);v.append(x);f.append(v);w.replaceChildren(f);w.hidden=false;
+  if(!still&&v.animate){y=v.animate([{transform:"translateY(0)"},{transform:"translateY(-100%)"}],{duration:T,easing:"steps(8)",iterations:Infinity});const z=x.animate([{transform:"translateX(0)"},{transform:"translateX(-100%)"}],{duration:T/8,easing:"steps(8)",iterations:Infinity});y.currentTime=p*T;z.currentTime=p*T%(T/8)}
+  tm=setTimeout(o.hide,3e4)},
+ phase:()=>y&&y.currentTime!=null?y.currentTime%T/T:0,
+ hide(){clearTimeout(tm);w.hidden=true;w.replaceChildren();y=null}};
+try{const a=JSON.parse(sessionStorage.getItem("pk-go")||"null");a&&Date.now()-a.t<3e4&&o.show(a.p,a.e,a.s,a.i)}catch(e){}
+return o})();
+</script>
 <div id="veil" aria-hidden="true"></div>
 <div id="dimT" class="dim" aria-hidden="true"></div><div id="dimB" class="dim" aria-hidden="true"></div>
 <p class="fallback" id="fb">이 기기에서는 3D 장면을 그릴 수 없어요.</p>
@@ -612,6 +669,6 @@ body.onb #head h1,body.onb #head p{word-break:keep-all}
 
 <div id="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 <div id="find" role="dialog" aria-modal="true" aria-label="동네 찾기" hidden><div class="top"><input id="fIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="명소, 역 이름, 동네" aria-label="명소, 역 이름, 동네"><button id="fX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ul id="fList"></ul></div>
-<script type="module" src="app.53de9a5729.js"></script>
+<script type="module" src="app.923d5280e2.js"></script>
 </body>
 </html>
