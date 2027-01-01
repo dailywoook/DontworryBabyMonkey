@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="sp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2c3036">
+<meta name="theme-color" content="#000">
+<style>
+html.sp,html.sp body{background:#000}
+html.sp #poster{transition:none}
+#sp{position:fixed;inset:0;height:100lvh;z-index:90;background:#000;transition:opacity .7s ease-in-out;touch-action:none}
+#sp.off{opacity:0;pointer-events:none}
+</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +25,7 @@
 <meta property="og:url" content="https://dailywoook.github.io/DontworryBabyMonkey/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.9df1e28210.js">
+<link rel="modulepreload" href="app.1bb92a7319.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -39,6 +45,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR
 </style>
 </head>
 <body class="onb boot">
+<div id="sp" aria-hidden="true"></div>
+<script>
+// 까만 화면: 첫 화면이 다 준비되면 바로 걷혀 페이드인처럼 보임. 장소를 막 옮긴 뒤에는 걷는 원숭이가 나오므로 띄우지 않음
+// 15초가 지나거나 앱 파일을 못 받으면 기다리지 않고 걷음
+(()=>{const s=document.getElementById("sp"),h=document.documentElement,c=document.querySelector("meta[name=theme-color]");let off=false;
+const end=()=>{h.classList.remove("sp");c&&c.content==="#000"&&(c.content="#2c3036")};
+const hide=()=>{if(off)return;off=true;o.disconnect();end();s.classList.add("off");setTimeout(()=>s.remove(),800)};
+// 로딩용 사진이 까만 화면 아래에서 먼저 사라지도록 두 프레임 뒤에 걷음
+const o=new MutationObserver(()=>{if(!document.body.classList.contains("boot"))o.disconnect(),requestAnimationFrame(()=>requestAnimationFrame(hide))});
+let g=null;try{g=JSON.parse(sessionStorage.getItem("pk-go")||"null")}catch{}
+if(g&&Date.now()-g.t<3e4){off=true;end();s.remove();return}
+o.observe(document.body,{attributes:true,attributeFilter:["class"]});
+addEventListener("error",e=>{e.target&&e.target.tagName==="SCRIPT"&&hide()},true);
+setTimeout(hide,15e3)})();
+</script>
 <style>
 .ui,#pins{transition:opacity .35s}
 body.boot .ui,body.boot #pins,body.boot #bBack{opacity:0;pointer-events:none!important}
@@ -601,6 +622,36 @@ body.onb #head{transition:opacity .4s}body.onb.pk-on #head{opacity:0}
 
 /* 넓은 화면: 옆 카드가 뚝 잘리지 않게 */
 @media(min-width:520px){#pkPg{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+
+/* 지도에서 연 화면: 검색창과 사진 그리드를 한 화면에 */
+#pk.grid{touch-action:pan-y}
+#pk.grid #pkPop{justify-content:flex-start;max-width:760px;padding-bottom:0}
+#pk.grid .hd{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:6px 16px 12px;align-items:center}
+#pk.grid h2{grid-column:1/-1;padding:0 48px;line-height:44px;font-size:19px}
+#pkX{position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:8px;width:44px;height:44px;padding:0;border:0;background:none;color:#fff3ea;display:grid;place-items:center}
+#pkNr{height:48px;padding:0 14px;border:1px solid rgba(255,232,214,.25);border-radius:14px;background:rgba(255,232,214,.17);color:#fff3ea;font-size:15px;font-weight:400;white-space:nowrap}
+#pk.grid #pkQ{min-width:0;box-sizing:border-box}
+#pk.grid #pkWhy{order:1;flex:none;margin:0 16px 12px;text-align:left;font-size:14px}
+#pkGr{order:2;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;padding:2px 16px calc(env(safe-area-inset-bottom) + 24px);scrollbar-width:none}
+#pkGr::-webkit-scrollbar{display:none}
+#pk .tl{position:relative;width:100%;min-width:0;box-sizing:border-box;aspect-ratio:1/1.12;padding:0;border:0;border-radius:18px;overflow:hidden;background:#1c1c1e;color:#fff;text-align:left}
+/* 사진을 가운데에서 32px 아래로. 크기는 그대로. 위에 몇 px 비는 곳은 같은 사진을 위로 뒤집어 이어 붙임(.up) */
+#pk .tl img{position:absolute;left:0;top:calc(50% + 32px);width:100%;height:auto;aspect-ratio:auto 720/974;translate:0 -50%}#pk .tl img.up{translate:0 calc(-150% + 1px);scale:1 -1}
+#pk .tl span{position:absolute;isolation:isolate;inset:0 0 auto;padding:15px 14px 34.5px;background:linear-gradient(rgba(0,0,0,.6) 7px,rgba(0,0,0,.38) 58%,rgba(0,0,0,0));word-break:keep-all}
+#pk .tl span::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+#pk .tl.np span::before{display:none}
+#pk .tl strong{display:block;font-size:14.4px;line-height:1.35;font-weight:600}#pk .tl small{display:block;font-size:11.7px;line-height:1.5;font-weight:400;color:#ffe8d6}
+#pk .tl mark{background:none;color:#ffb45a}
+#pk .tl.me::after{content:"";position:absolute;inset:0;border-radius:18px;border:2px solid #a89488;pointer-events:none}
+#pk .tl.np{background:#1c1c1e}#pk .tl.np span{background:none}
+#pk .tl svg{position:absolute;left:50%;top:60%;margin:-22px 0 0 -22px}
+#pk .tl:active{opacity:.8}
+#pkGr .no{grid-column:1/-1;padding:48px 12px}
+#pk.in .tl{transition:opacity .45s ease-out var(--d),translate .6s cubic-bezier(.2,.7,.2,1) var(--d)}#pk.pre .tl{opacity:0;translate:0 16px;transition:none}
+#pk .tl{--d:calc(.5s + var(--i,0)*.05s)}
+#pk.grid.off #pkPop{transform:none}
+@media(min-width:620px){#pkGr{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#pk .tl{transition:none!important;translate:none!important}}
 </style>
 <style>#logN{display:none;margin:-4px 0 14px;text-align:center;font:400 13px/1.5 "IBM Plex Sans KR","Noto Sans KR",sans-serif;color:#fff0e0;opacity:.78;word-break:keep-all;text-wrap:balance}body.naming #logN{display:block}</style>
 <div id="wk" aria-hidden="true" hidden></div>
@@ -681,7 +732,12 @@ return o})();
 
 <div id="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
 <div id="find" role="dialog" aria-modal="true" aria-label="동네 찾기" hidden><div class="top"><input id="fIn" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="명소, 역 이름, 동네" aria-label="명소, 역 이름, 동네"><button id="fX" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><ul id="fList"></ul></div>
-<script data-src="app.9df1e28210.js">
+<script>
+// 이 판에서 한 번만: 전에 온 사람도 첫 화면(이름 짓기)부터. 내 녹음 표시(mm-mine)와 방문 번호(mm-vid)는 그대로 둠
+// 공유 링크로 온 때는 미루고 다음 방문에 함
+try{if(!/show=/.test(location.hash)&&localStorage.getItem("mm-rst")!=="1"){for(const k of["mm-nick","mm-place","mm-reg","mm-go","mm-guide","mm-link"])localStorage.removeItem(k);sessionStorage.removeItem("pk-go");localStorage.setItem("mm-rst","1")}}catch{}
+</script>
+<script data-src="app.1bb92a7319.js">
 // 다시 온 사람은 지금 있는 곳에서 가장 가까운 장소로 시작. 위치는 기기 안에서 거리만 재고, 보내거나 저장하지 않음
 // 처음 온 사람, 공유 링크, 장소를 막 고른 직후에는 묻지 않음. 위치를 모르거나 40km 안에 장소가 없으면 마지막 장소로
 (()=>{const L=[["광화문",37.576,126.9769,37.576,126.9769,1],["경복궁",37.5786,126.977,37.5786,126.977,1],["숭례문",37.56,126.9753],["흥인지문",37.5711,127.0096],["남산서울타워",37.5512,126.9882,37.5497,126.9886,1],["DDP",37.5666,127.0092],["서울시청",37.5667,126.9783],["문화역서울284",37.556,126.9716],["63빌딩",37.5198,126.9403],["국회의사당",37.5319,126.9141],["여의도 IFC",37.5252,126.9258],["롯데월드타워",37.5126,127.1027,37.5113,127.1033,1],["롯데월드",37.5089,127.1],["무역센터",37.5105,127.0592],["봉은사",37.5152,127.0573],["예술의전당",37.4785,127.0118],["고척스카이돔",37.4982,126.867],["서울월드컵경기장",37.5683,126.8972],["올림픽주경기장",37.5159,127.0728],["세계평화의문",37.5183,127.1152],["세빛섬",37.5117,126.9949],["독립문",37.5724,126.9595],["명동성당",37.5633,126.9873],["북촌한옥마을",37.5826,126.9836],["창덕궁",37.5794,126.991],["덕수궁",37.5657,126.975],["이슬람 중앙성원",37.5333,126.9975],["전쟁기념관",37.5362,126.9772],["국립중앙박물관",37.524,126.9803],["장안문",37.2888,127.0142],["팔달문",37.2777,127.0169],["방화수류정",37.2879,127.0184],["화성행궁",37.2818,127.0134,37.2818,127.0134,1],["수원월드컵경기장",37.2864,127.0368],["에버랜드",37.292,127.2026],["한국민속촌",37.2595,127.121],["킨텍스",37.669,126.7459],["행주산성 대첩비",37.5961,126.8285],["서현역",37.3849,127.1233,37.3849,127.1233,0],["남한산성 수어장대",37.4798,127.1766],["판교테크노밸리",37.4015,127.1087],["임진각 평화누리",37.8895,126.7404],["국립과천과학관",37.4385,127.0062],["서울랜드",37.4341,127.0203],["두물머리",37.5328,127.3159],["광명동굴",37.4268,126.8655],["트라이볼",37.3943,126.6348],["차이나타운 패루",37.4753,126.618],["전곡선사박물관",38.0116,127.0638],["서울역",37.5547,126.9707],["시청역",37.5657,126.9769],["광화문역",37.5716,126.9764],["경복궁역",37.5758,126.9735],["안국역",37.5765,126.9854],["종로3가역",37.5704,126.9921],["을지로입구역",37.566,126.9826],["명동역",37.5609,126.9863],["충무로역",37.5613,126.9942],["동대문역",37.5712,127.0095],["동대문역사문화공원역",37.5651,127.0079],["혜화역",37.5822,127.0019],["신당역",37.5657,127.0195],["왕십리역",37.5613,127.0379],["성수역",37.5446,127.056],["뚝섬역",37.5472,127.0474],["서울숲역",37.5436,127.0446],["건대입구역",37.5404,127.0692],["군자역",37.5572,127.0795],["청량리역",37.5802,127.047],["회기역",37.5898,127.0579],["상봉역",37.5964,127.0853],["수유역",37.638,127.0257],["미아사거리역",37.6133,127.0301],["성신여대입구역",37.5927,127.0165],["쌍문역",37.6486,127.0347],["창동역",37.6532,127.0477],["노원역",37.6551,127.0614],["태릉입구역",37.618,127.0754],["이태원역",37.5345,126.9943],["한강진역",37.5396,127.0018],["용산역",37.5299,126.9648],["삼각지역",37.5347,126.9731],["공덕역",37.5443,126.9515],["홍대입구역",37.5572,126.9245],["합정역",37.5495,126.9139],["망원역",37.556,126.9101],["신촌역",37.5552,126.9369],["이대역",37.5567,126.946],["연신내역",37.619,126.921],["불광역",37.6104,126.9299],["디지털미디어시티역",37.5768,126.901],["여의도역",37.5216,126.9243],["여의나루역",37.5271,126.9329],["영등포역",37.5156,126.9076],["당산역",37.5349,126.9026],["문래역",37.5179,126.8948],["신도림역",37.5089,126.8912],["구로디지털단지역",37.4853,126.9015],["가산디지털단지역",37.4816,126.8826],["목동역",37.5261,126.8644],["마곡나루역",37.5667,126.8293],["김포공항역",37.5624,126.8013],["까치산역",37.5318,126.8467],["노량진역",37.5142,126.9424],["사당역",37.4766,126.9816],["이수역",37.4863,126.9818],["신림역",37.4843,126.9297],["서울대입구역",37.4812,126.9527],["샤로수길",37.4793,126.954],["고속터미널역",37.5049,127.0049],["신사역",37.5163,127.0203],["압구정역",37.5263,127.0285],["압구정로데오역",37.5274,127.0406],["신논현역",37.5045,127.025],["강남역",37.4979,127.0276,37.4979,127.0276,0],["교대역",37.4934,127.014],["양재역",37.4846,127.0341],["역삼역",37.5006,127.0364],["선릉역",37.5045,127.0489],["삼성역",37.5088,127.0631],["청담역",37.5193,127.0519],["대치역",37.4945,127.0632],["수서역",37.4874,127.1018],["잠실역",37.5133,127.1001],["석촌역",37.5054,127.1069],["잠실새내역",37.5116,127.0863],["종합운동장역",37.511,127.0736],["가락시장역",37.4928,127.1182],["문정역",37.4859,127.1225],["천호역",37.5386,127.1235],["강동역",37.5358,127.1325],["올림픽공원역",37.5162,127.1309],["서현역",37.3849,127.1233,37.3849,127.1233,0],["정자역",37.366,127.1081],["수내역",37.3784,127.1142],["야탑역",37.4113,127.1287],["판교역",37.3948,127.1112],["미금역",37.35,127.1089],["모란역",37.4321,127.1291],["오리역",37.3399,127.109],["죽전역",37.3246,127.1074],["기흥역",37.2757,127.1159],["수지구청역",37.3222,127.0951],["광교중앙역",37.2886,127.0517],["수원역",37.2659,126.9999],["수원시청역",37.2619,127.0308],["망포역",37.2458,127.0574],["영통역",37.2515,127.0712],["행궁동",37.2822,127.0143],["에버랜드",37.2939,127.2026],["안양역",37.4017,126.9229],["범계역",37.3897,126.9508],["평촌역",37.3943,126.9638],["인덕원역",37.4012,126.9766],["과천역",37.4332,126.9965],["산본역",37.3581,126.9332],["금정역",37.3722,126.9434],["의왕역",37.3205,126.9481],["광명사거리역",37.4794,126.8548],["철산역",37.4761,126.8679],["부천역",37.484,126.7827],["상동역",37.5058,126.7531],["신중동역",37.503,126.776],["중앙역",37.316,126.8386],["한대앞역",37.3097,126.8536],["정왕역",37.3517,126.7428],["오산역",37.1454,127.0668],["병점역",37.207,127.0329],["동탄역",37.2003,127.0956],["평택역",36.9907,127.0852],["평택지제역",37.0188,127.0704],["안성시",37.008,127.2797],["정발산역",37.6595,126.7734],["마두역",37.6521,126.7777],["백석역",37.6431,126.7879],["화정역",37.6346,126.8326],["대화역",37.6761,126.7474],["삼송역",37.6531,126.8955],["야당역",37.7128,126.7615],["운정역",37.7255,126.767],["금촌역",37.7663,126.7745],["김포시",37.6153,126.7156],["의정부역",37.7384,127.0459],["회룡역",37.7242,127.0471],["양주역",37.7742,127.0447],["동두천중앙역",37.9017,127.0566],["포천시",37.8949,127.2003],["연천역",38.1019,127.0745],["구리역",37.6034,127.1437],["다산역",37.6243,127.1503],["별내역",37.6422,127.1273],["평내호평역",37.6532,127.2445],["하남시청역",37.5418,127.2067],["미사역",37.5631,127.1928],["경기광주역",37.3992,127.2529],["이천역",37.2654,127.4424],["여주역",37.2826,127.6286],["양평역",37.4928,127.4919],["가평역",37.8145,127.5107],["인천역",37.4764,126.6169],["동인천역",37.4752,126.6325],["부평역",37.4895,126.7245],["주안역",37.465,126.6797],["구월동",37.448,126.705],["송도 센트럴파크역",37.3931,126.6348],["계산역",37.5432,126.7283],["검암역",37.5693,126.6734],["홍대",37.5572,126.9245,37.5553,126.9237,1]],me=document.currentScript,g=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
