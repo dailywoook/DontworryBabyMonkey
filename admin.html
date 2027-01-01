@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 label{display:block;color:var(--mute);font-size:14px;margin-bottom:16px}
 input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 form button{width:100%;height:52px}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
 nav button{padding:0 4px;font-size:14px}
 nav button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
 #msg{min-height:24px;margin:0 0 12px;color:var(--mute);font-size:14px}
@@ -38,6 +38,11 @@ li{border-top:1px solid var(--line);padding:16px 0}
 .s{color:var(--mute);font-size:14px;margin:2px 0 12px}
 .b{display:flex;flex-wrap:wrap;gap:8px}
 .st{color:var(--amber);font-size:14px;white-space:nowrap}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 0 20px;border:0}
+.sum span{color:var(--mute);font-size:14px}.sum b{display:block;font-weight:300;font-size:24px;color:var(--ink)}
+.id{color:var(--mute);font-size:14px;margin-left:6px}
+.g{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px;font-size:14px}.g dt{color:var(--mute)}.g dd{margin:0;overflow-wrap:anywhere}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -60,7 +65,7 @@ const SB = 'https://ihloypqywygcrqxsrkzw.supabase.co', KEY = 'sb_publishable_8n_
 const NAMES = {"sh-01": "탄천 산책로 벤치", "sh-02": "시계탑 아래", "sh-03": "서현역 AK플라자 앞", "sh-04": "골목 놀이터", "sh-05": "로데오거리 입구", "sh-06": "중앙공원 호숫가", "sh-07": "분당구청 앞", "sh-08": "서현역 2번 출구", "sh-09": "버스 정류장", "sh-10": "편의점 앞 의자", "sh-11": "시범단지 산책길", "sh-12": "탄천 징검다리", "gn-13": "강남스퀘어 하트 앞", "gn-14": "11번 출구 퇴근길", "gn-15": "테헤란로 회사 앞", "gn-16": "삼성타운 앞", "gn-17": "교보타워 앞", "hg-18": "신풍루 앞마당", "hg-19": "화홍문 물가", "hg-20": "행궁동 벽화골목", "hg-21": "장안문 성곽길"};
 const REGION = {seohyeon: '서현역', gangnam: '강남역', haenggung: '행궁동'}, PAGE = 50;
 const $ = id => document.getElementById(id), msg = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
-let S = null, rows = [], tab = 'all', audio = null, playing = null, end = false;
+let S = null, rows = [], tab = 'log', audio = null, playing = null, end = false;
 try { S = JSON.parse(sessionStorage.getItem('mm-admin')); } catch {}
 const keep = s => { S = s; try { s ? sessionStorage.setItem('mm-admin', JSON.stringify(s)) : sessionStorage.removeItem('mm-admin'); } catch {} };
 async function auth(grant, body) {
@@ -90,20 +95,38 @@ async function start() {
   } catch (e) { if (!S) show(false); fail(e); if (S) show(true); }
 }
 async function load(fresh) {
+  if (tab === 'log') return loadLog();
   const k = tab, last = fresh ? null : rows.at(-1), cur = last ? `&created_at=lt.${encodeURIComponent(last.created_at)}` : '';
   const got = await api(`/rest/v1/stories?select=id,created_at,visible_at,region,place_id,filter,sec,audio_path,likes,reports,hidden&order=created_at.desc&limit=${PAGE}${cur}${TABS[k][2]()}`);
   if (k !== tab) return;   // 그사이 다른 탭을 누름
   if (fresh) rows = [];
   rows.push(...got); end = got.length < PAGE; msg(''); draw();
 }
+let log = null;
+async function loadLog() { const d = await api('/rest/v1/rpc/visit_log', {method: 'POST', body: '{}'}); if (tab !== 'log') return; log = d; end = true; msg(''); draw(); }
 const waiting = r => new Date(r.visible_at) > Date.now();
-const TABS = {all: ['전체', () => true, () => ''], wait: ['대기', r => !r.hidden && waiting(r), () => '&hidden=is.false&visible_at=gt.' + encodeURIComponent(new Date().toISOString())], rep: ['신고', r => r.reports > 0, () => '&reports=gt.0'], hid: ['숨김', r => r.hidden, () => '&hidden=is.true']};   // 거르기는 서버에서(오래된 신고도 빠지지 않게)
+const TABS = {log: ['방문'], all: ['전체', () => true, () => ''], wait: ['대기', r => !r.hidden && waiting(r), () => '&hidden=is.false&visible_at=gt.' + encodeURIComponent(new Date().toISOString())], rep: ['신고', r => r.reports > 0, () => '&reports=gt.0'], hid: ['숨김', r => r.hidden, () => '&hidden=is.true']};   // 거르기는 서버에서(오래된 신고도 빠지지 않게)
 const time = t => new Date(t).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 function draw() {
   const nav = document.querySelector('nav'); nav.replaceChildren(...Object.entries(TABS).map(([k, [n]]) => { const b = el('button', '', n); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { stop(); tab = k; rows = []; end = true; draw(); msg('불러오는 중'); load(true).catch(fail); }; return b; }));
+  if (tab === 'log') { $('more').hidden = true; return drawLog(); }
   const L = rows.filter(TABS[tab][1]);
   $('list').replaceChildren(...(L.length ? L.map(item) : [el('li', 's', $('msg').textContent === '불러오는 중' ? '' : '해당하는 이야기가 없어요')])); $('more').hidden = end;
+}
+function drawLog() {   // 닉네임이 같아도 #번호로 나뉨. 번호는 기기마다 다름
+  if (!log) return $('list').replaceChildren();
+  const top = el('li', 'sum'); [['오늘 온 사람', log.today], ['전체 사람', log.people], ['방문', log.visits], ['녹음', log.stories]].forEach(([n, v]) => { const x = el('span', '', n); x.prepend(el('b', '', v)); top.append(x); });
+  const rec = (r, who) => { const d = el('div', 'r'); d.append(el('span', '', `${time(r.at)} · ${Math.round(r.sec)}초${who ? ' · ' + who : ''}`)); if (r.path) { const b = el('button', '', playing === r.path ? '정지' : '듣기'); b.onclick = () => play({id: r.path, audio_path: r.path}); d.append(b); } return d; };
+  const li = log.list.map(p => {
+    const x = el('li'), t = el('div', 't'), n = el('span', '', p.nick), g = el('dl', 'g'), row = (a, b) => g.append(el('dt', '', a), el('dd', '', b));
+    n.append(el('span', 'id', '#' + p.id + (p.link ? ' · 공유 링크로 옴' : ''))); t.append(n, el('span', 'st', `녹음 ${p.stories.length}개`));
+    row('처음', time(p.first)); (p.visits || []).slice(0, 5).forEach((v, i) => row(i ? '' : `방문 ${p.n}번`, time(v.at) + (v.places.length ? ' · ' + v.places.join(', ') : ' · 장소 고르기 전에 나감')));
+    x.append(t, g); if (p.n > 5) x.append(el('p', 's', `그 전 방문 ${p.n - 5}번`)); p.stories.forEach(r => x.append(rec(r, r.place))); return x;
+  });
+  if (!li.length) li.push(el('li', 's', '아직 방문 기록이 없어요'));
+  if (log.unlinked.length) { const x = el('li'), t = el('div', 't'); t.append(el('span', '', '닉네임 모름'), el('span', 'st', `녹음 ${log.unlinked.length}개`)); x.append(t, el('p', 's', '기록을 시작하기 전에 남긴 녹음이거나 이름과 묶지 못한 녹음'), ...log.unlinked.map(r => rec(r))); li.push(x); }
+  $('list').replaceChildren(top, ...li);
 }
 function item(r) {
   const li = el('li'), t = el('div', 't'), b = el('div', 'b');
