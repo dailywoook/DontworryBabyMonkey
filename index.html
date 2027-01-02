@@ -25,7 +25,7 @@ html.sp #poster{transition:none}
 <meta property="og:url" content="https://dailywoook.github.io/DontworryBabyMonkey/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="first.webp">
-<link rel="modulepreload" href="app.e769a6f848.js">
+<link rel="modulepreload" href="app.cc3d0105fa.js">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -667,17 +667,69 @@ body.onb #head,body.onb #bBack{top:calc(env(safe-area-inset-top) + 33px)!importa
 <script>
 // 로딩 원숭이: 앱이 켜지는 동안에도 움직이도록 그림 한 장(8x8칸)을 넘겨서 돌면서 걷게 함
 window.WK=(()=>{const w=document.getElementById("wk"),T=2688;let y=null,tm=0;
-const BOX={h:.13,cy:.3975};
+// 지도를 20% 더 멀리 잡은 만큼(거리 .506 -> .6072) 그림도 작게: 3D 원숭이와 같은 크기
+const Z=.506/.6072,BOX={h:.13*Z,cy:.44+(.3975-.44)*Z};
 const o={src:e=>(window.__PKU||(x=>x))(e?"walk-eve.webp":"walk.webp"),
  show(p,e,still,one){o.hide();const s=document.getElementById("stage").getBoundingClientRect(),W=s.width,H=s.height,r=W/H,k=92/(r<.8?92:r<1.3?78:66),b=BOX.h*H*k,cy=.44*H+(BOX.cy-.44)*H*k;
   const f=document.createElement("div"),v=document.createElement("div"),x=document.createElement("div"),i=new Image;f.style.cssText=`width:${b}px;height:${b}px;left:${W/2-b/2}px;top:${s.top+cy-b/2}px`;
   x.style.cssText="width:100%;height:100%";i.decoding="sync";if(one){f.style.background=`url(${one}) 0 0/100% 100%`;i.style.visibility="hidden";i.onload=()=>i.decode().catch(()=>{}).then(()=>{i.style.visibility="";f.style.background=""})}i.src=o.src(e);x.append(i);v.append(x);f.append(v);w.replaceChildren(f);w.hidden=false;
   if(!still&&v.animate){y=v.animate([{transform:"translateY(0)"},{transform:"translateY(-100%)"}],{duration:T,easing:"steps(8)",iterations:Infinity});const z=x.animate([{transform:"translateX(0)"},{transform:"translateX(-100%)"}],{duration:T/8,easing:"steps(8)",iterations:Infinity});y.currentTime=p*T;z.currentTime=p*T%(T/8)}
   tm=setTimeout(o.hide,3e4)},
+ moving:()=>!!y&&y.playState==="running",
  phase:()=>y&&y.currentTime!=null?y.currentTime%T/T:0,
  hide(){clearTimeout(tm);w.hidden=true;w.replaceChildren();y=null}};
 try{const a=JSON.parse(sessionStorage.getItem("pk-go")||"null");a&&Date.now()-a.t<3e4&&o.show(a.p,a.e,a.s,a.i)}catch(e){}
 return o})();
+</script>
+<script>
+// 효과음: 파일 없이 계산으로 만든 짧은 소리. 첫 터치 뒤부터 나고, 듣기와 녹음 창이 열리면 통째로 멈춤
+window.__SFX=(()=>{const D=document,AC=window.AudioContext||window.webkitAudioContext,PI2=Math.PI*2;
+// 소리마다 [길이(초), 크기, 시각 t의 값]. 폰 스피커는 낮은 소리를 거의 못 내서 300Hz 위쪽에 무게를 둠
+const sweep=(a,b,d)=>t=>PI2*(t<d?a*t+(b-a)*t*t/(2*d):(a+b)/2*d+b*(t-d)),env=(t,a,k)=>Math.min(1,t/a)*Math.exp(-t*k);
+const bell=(f,t)=>t<0?0:env(t,.004,9)*(Math.sin(PI2*f*t)+.28*Math.sin(PI2*f*2.01*t)*Math.exp(-t*12));
+// 발소리: 버튼 톡과 같은 결로, 훨씬 짧고 크기는 3분의 1쯤
+const foot=(a,b)=>{const p=sweep(a,b,.02);return t=>env(t,.0015,160)*Math.sin(p(t))};
+const MAKE={
+ stepL:[.032,.07,foot(720,560)],stepR:[.032,.07,foot(808,632)],
+ tap:[.07,.2,(p=>t=>env(t,.001,75)*Math.sin(p(t)))(sweep(880,660,.04))],
+ slide:[.04,.1,(p=>t=>env(t,.001,120)*Math.sin(p(t)))(sweep(1250,1000,.03))],
+ pick:[.2,.3,(p=>t=>env(t,.003,24)*Math.sin(p(t)))(sweep(420,980,.09))],
+ jump:[.24,.26,(p=>t=>env(t,.005,13)*Math.sin(p(t)))(sweep(330,820,.17))],
+ // 띠용: 내려앉아 출렁이는 몸처럼 높낮이가 흔들리다 잦아듦
+ land:[.6,.3,t=>env(t,.003,6.5)*(Math.sin(PI2*390*t-9*Math.cos(PI2*9*t)*Math.exp(-t*4.5))*.8+.2*Math.sin(PI2*780*t-18*Math.cos(PI2*9*t)*Math.exp(-t*4.5)))],
+ bump:[.16,.32,(p=>t=>env(t,.001,34)*(Math.sin(p(t))+.3*Math.sin(2.7*p(t))*Math.exp(-t*60)))(sweep(430,300,.05))],
+ day:[.7,.17,t=>bell(659.3,t)+bell(987.8,t-.1)],eve:[.7,.17,t=>bell(784,t)+bell(523.3,t-.1)],
+ plant:[1.1,.18,t=>bell(523.3,t)+bell(659.3,t-.09)+bell(784,t-.18)+bell(1046.5,t-.27)]};
+const wave=(k,r)=>{const[d,g,f]=MAKE[k],n=Math.round(d*r),o=new Float32Array(n);let m=1e-9;for(let i=0;i<n;i++){o[i]=f(i/r)*Math.min(1,(n-i)/(r*.008));m=Math.max(m,Math.abs(o[i]))}for(let i=0;i<n;i++)o[i]*=g/m;return o};
+let on=true,c=null,out=null,foot1=0,lastStep=0,sheet=false,nap=0;const buf={},lastAt={};
+try{on=localStorage.getItem("mm-snd")!=="0"}catch{}
+const quiet=()=>!on||sheet||D.hidden;
+// 무음 스위치를 따르고, 듣던 음악을 끊지 않는 방식으로 냄(아이폰 16.4부터)
+const soft=()=>{try{navigator.audioSession&&(navigator.audioSession.type="ambient")}catch{}};
+function wake(){if(quiet()||!AC)return;try{if(!c){soft();c=new AC();out=c.createGain();out.gain.value=.8;out.connect(c.destination);for(const k in MAKE){const w=wave(k,c.sampleRate),b=c.createBuffer(1,w.length,c.sampleRate);b.getChannelData(0).set(w);buf[k]=b}}
+ c.state!=="running"&&c.resume().catch(()=>{})}catch{}}
+function play(k,v=1,at=0,rate=1){if(quiet()||!c||c.state!=="running"||!buf[k])return false;const n=performance.now()+at*1e3;if(n-(lastAt[k]||-1e9)<45)return false;lastAt[k]=n;
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(out);s.start(at?c.currentTime+at:0);return true}
+// 발이 땅에 닿을 때마다 한 번. 왼발과 오른발이 조금 다르고, 걸음마다 높이와 크기가 조금씩 달라짐
+const step=(v=1,at=0)=>{foot1^=1;play(foot1?"stepL":"stepR",v*(.82+Math.random()*.18),at,.96+Math.random()*.08)};
+// 걸음 박자: 첫 소리는 발이 실제로 닿을 때, 그 뒤로는 발 간격(gap ms)의 1.3배로 고르게. 멈췄다 걸으면 다시 발에 맞춤
+const PACE=1.3;let next=0,seen=-1e9;
+const beat=(now,gap,v,ahead)=>{if(next<now-40)next+=Math.ceil((now-next)/gap)*gap;for(;next<now+ahead;next+=gap)D.body.classList.contains("pk-on")||step(v,Math.max(0,next-now)/1e3)};
+const walk=(n,v,gap=224.4)=>{const now=performance.now(),go=now-seen<250;seen=now;const hit=n!==lastStep;lastStep=n;
+ if(!go)next=0;if(!next){if(!hit||!go)return;next=now}beat(now,gap*PACE,v,17)};
+// 듣기와 녹음 창: 소리 장치를 통째로 재움
+function hush(x){sheet=x;clearTimeout(nap);if(!c)return;if(x)nap=setTimeout(()=>{sheet&&c.suspend().catch(()=>{})},120);else nap=setTimeout(()=>{if(!sheet){soft();wake()}},400)}
+// 걷는 그림이 도는 로딩 화면: 첫 소리만 그림의 걸음에 맞추고, 같은 박자로 조금 앞서 예약
+setInterval(()=>{const w=window.WK,e=D.getElementById("wk");if(!w||!e||e.hidden||!w.moving()||!c||c.state!=="running")return;
+ const now=performance.now();if(now-seen>=250||!next){const p=w.phase()*12;next=now+(Math.ceil(p)-p)*224}seen=now;beat(now,224*PACE,.9,400)},100);
+for(const t of["pointerdown","touchend","click","keydown"])addEventListener(t,e=>{e.isTrusted&&wake()},{capture:true,passive:true});
+addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button"),l=D.getElementById("pkLid");if(!b||b.disabled||l&&!l.hidden||/^(bSnd|bEve|pkGo)$/.test(b.id)||b.matches(".cd,.tl"))return;play("tap")},true);
+D.addEventListener("visibilitychange",()=>{if(!c)return;D.hidden?c.suspend().catch(()=>{}):wake()});
+// 장소를 고른 직후 새로 켜질 때: 되는 기기에서는 터치 없이도 이어서 남
+try{sessionStorage.getItem("pk-go")&&on&&wake()}catch{}
+function button(){const b=D.getElementById("bSnd");if(!b)return;const show=()=>{b.classList.toggle("no",!on);b.setAttribute("aria-label",on?"효과음 끄기":"효과음 켜기")};show();
+ b.addEventListener("click",()=>{on=!on;try{localStorage.setItem("mm-snd",on?"1":"0")}catch{}show();if(on){wake();setTimeout(()=>play("tap"),60)}else c&&c.suspend().catch(()=>{})})}
+return{play,step,walk,hush,button,wave,MAKE,get on(){return on}}})();
 </script>
 <div id="veil" aria-hidden="true"></div>
 <div id="dimT" class="dim" aria-hidden="true"></div><div id="dimB" class="dim" aria-hidden="true"></div>
@@ -691,7 +743,7 @@ return o})();
 <div class="rbs" id="rbs">
 <button id="bFind" class="round" type="button" aria-label="동네 찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
 <button id="bBrush" class="round" type="button" aria-label="그림체 고르기" aria-expanded="false" aria-controls="stl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6c3.4 4 5.6 6.8 5.6 10a5.6 5.6 0 0 1-11.2 0c0-3.2 2.2-6 5.6-10z"/><path d="M9.4 14.2a2.8 2.8 0 0 0 2.6 2.6"/></svg></button>
-<button id="bEve" class="round" type="button" aria-label="저녁으로 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg></button><button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+<button id="bEve" class="round" type="button" aria-label="저녁으로 바꾸기"><svg class="mo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg></button><button id="bSnd" class="round" type="button" aria-label="효과음 끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.300l4.700 4v-13l-4.700 4z"/><path class="w" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><style>#bSnd .x,#bSnd.no .w{display:none}#bSnd.no .x{display:inline}</style><script>__SFX.button()</script><button id="bMe" class="round" aria-label="내 위치로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 </div>
 </header>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -746,7 +798,7 @@ return o})();
 // 공유 링크로 온 때는 미루고 다음 방문에 함
 try{if(!/show=/.test(location.hash)&&localStorage.getItem("mm-rst")!=="1"){for(const k of["mm-nick","mm-place","mm-reg","mm-go","mm-guide","mm-link"])localStorage.removeItem(k);sessionStorage.removeItem("pk-go");localStorage.setItem("mm-rst","1")}}catch{}
 </script>
-<script data-src="app.e769a6f848.js">
+<script data-src="app.cc3d0105fa.js">
 // 다시 온 사람은 지금 있는 곳에서 가장 가까운 장소로 시작. 위치는 기기 안에서 거리만 재고, 보내거나 저장하지 않음
 // 처음 온 사람, 공유 링크, 장소를 막 고른 직후에는 묻지 않음. 위치를 모르거나 40km 안에 장소가 없으면 마지막 장소로
 (()=>{const L=[["광화문",37.576,126.9769,37.576,126.9769,1],["경복궁",37.5786,126.977,37.5786,126.977,1],["숭례문",37.56,126.9753],["흥인지문",37.5711,127.0096],["남산서울타워",37.5512,126.9882,37.5497,126.9886,1],["DDP",37.5666,127.0092],["서울시청",37.5667,126.9783],["문화역서울284",37.556,126.9716],["63빌딩",37.5198,126.9403],["국회의사당",37.5319,126.9141],["여의도 IFC",37.5252,126.9258],["롯데월드타워",37.5126,127.1027,37.5113,127.1033,1],["롯데월드",37.5089,127.1],["무역센터",37.5105,127.0592],["봉은사",37.5152,127.0573],["예술의전당",37.4785,127.0118],["고척스카이돔",37.4982,126.867],["서울월드컵경기장",37.5683,126.8972],["올림픽주경기장",37.5159,127.0728],["세계평화의문",37.5183,127.1152],["세빛섬",37.5117,126.9949],["독립문",37.5724,126.9595],["명동성당",37.5633,126.9873],["북촌한옥마을",37.5826,126.9836],["창덕궁",37.5794,126.991],["덕수궁",37.5657,126.975],["이슬람 중앙성원",37.5333,126.9975],["전쟁기념관",37.5362,126.9772],["국립중앙박물관",37.524,126.9803],["장안문",37.2888,127.0142],["팔달문",37.2777,127.0169],["방화수류정",37.2879,127.0184],["화성행궁",37.2818,127.0134,37.2818,127.0134,1],["수원월드컵경기장",37.2864,127.0368],["에버랜드",37.292,127.2026],["한국민속촌",37.2595,127.121],["킨텍스",37.669,126.7459],["행주산성 대첩비",37.5961,126.8285],["서현역",37.3849,127.1233,37.3849,127.1233,0],["남한산성 수어장대",37.4798,127.1766],["판교테크노밸리",37.4015,127.1087],["임진각 평화누리",37.8895,126.7404],["국립과천과학관",37.4385,127.0062],["서울랜드",37.4341,127.0203],["두물머리",37.5328,127.3159],["광명동굴",37.4268,126.8655],["트라이볼",37.3943,126.6348],["차이나타운 패루",37.4753,126.618],["전곡선사박물관",38.0116,127.0638],["서울역",37.5547,126.9707],["시청역",37.5657,126.9769],["광화문역",37.5716,126.9764],["경복궁역",37.5758,126.9735],["안국역",37.5765,126.9854],["종로3가역",37.5704,126.9921],["을지로입구역",37.566,126.9826],["명동역",37.5609,126.9863],["충무로역",37.5613,126.9942],["동대문역",37.5712,127.0095],["동대문역사문화공원역",37.5651,127.0079],["혜화역",37.5822,127.0019],["신당역",37.5657,127.0195],["왕십리역",37.5613,127.0379],["성수역",37.5446,127.056],["뚝섬역",37.5472,127.0474],["서울숲역",37.5436,127.0446],["건대입구역",37.5404,127.0692],["군자역",37.5572,127.0795],["청량리역",37.5802,127.047],["회기역",37.5898,127.0579],["상봉역",37.5964,127.0853],["수유역",37.638,127.0257],["미아사거리역",37.6133,127.0301],["성신여대입구역",37.5927,127.0165],["쌍문역",37.6486,127.0347],["창동역",37.6532,127.0477],["노원역",37.6551,127.0614],["태릉입구역",37.618,127.0754],["이태원역",37.5345,126.9943],["한강진역",37.5396,127.0018],["용산역",37.5299,126.9648],["삼각지역",37.5347,126.9731],["공덕역",37.5443,126.9515],["홍대입구역",37.5572,126.9245],["합정역",37.5495,126.9139],["망원역",37.556,126.9101],["신촌역",37.5552,126.9369],["이대역",37.5567,126.946],["연신내역",37.619,126.921],["불광역",37.6104,126.9299],["디지털미디어시티역",37.5768,126.901],["여의도역",37.5216,126.9243],["여의나루역",37.5271,126.9329],["영등포역",37.5156,126.9076],["당산역",37.5349,126.9026],["문래역",37.5179,126.8948],["신도림역",37.5089,126.8912],["구로디지털단지역",37.4853,126.9015],["가산디지털단지역",37.4816,126.8826],["목동역",37.5261,126.8644],["마곡나루역",37.5667,126.8293],["김포공항역",37.5624,126.8013],["까치산역",37.5318,126.8467],["노량진역",37.5142,126.9424],["사당역",37.4766,126.9816],["이수역",37.4863,126.9818],["신림역",37.4843,126.9297],["서울대입구역",37.4812,126.9527],["샤로수길",37.4793,126.954],["고속터미널역",37.5049,127.0049],["신사역",37.5163,127.0203],["압구정역",37.5263,127.0285],["압구정로데오역",37.5274,127.0406],["신논현역",37.5045,127.025],["강남역",37.4979,127.0276,37.4979,127.0276,0],["교대역",37.4934,127.014],["양재역",37.4846,127.0341],["역삼역",37.5006,127.0364],["선릉역",37.5045,127.0489],["삼성역",37.5088,127.0631],["청담역",37.5193,127.0519],["대치역",37.4945,127.0632],["수서역",37.4874,127.1018],["잠실역",37.5133,127.1001],["석촌역",37.5054,127.1069],["잠실새내역",37.5116,127.0863],["종합운동장역",37.511,127.0736],["가락시장역",37.4928,127.1182],["문정역",37.4859,127.1225],["천호역",37.5386,127.1235],["강동역",37.5358,127.1325],["올림픽공원역",37.5162,127.1309],["서현역",37.3849,127.1233,37.3849,127.1233,0],["정자역",37.366,127.1081],["수내역",37.3784,127.1142],["야탑역",37.4113,127.1287],["판교역",37.3948,127.1112],["미금역",37.35,127.1089],["모란역",37.4321,127.1291],["오리역",37.3399,127.109],["죽전역",37.3246,127.1074],["기흥역",37.2757,127.1159],["수지구청역",37.3222,127.0951],["광교중앙역",37.2886,127.0517],["수원역",37.2659,126.9999],["수원시청역",37.2619,127.0308],["망포역",37.2458,127.0574],["영통역",37.2515,127.0712],["행궁동",37.2822,127.0143],["에버랜드",37.2939,127.2026],["안양역",37.4017,126.9229],["범계역",37.3897,126.9508],["평촌역",37.3943,126.9638],["인덕원역",37.4012,126.9766],["과천역",37.4332,126.9965],["산본역",37.3581,126.9332],["금정역",37.3722,126.9434],["의왕역",37.3205,126.9481],["광명사거리역",37.4794,126.8548],["철산역",37.4761,126.8679],["부천역",37.484,126.7827],["상동역",37.5058,126.7531],["신중동역",37.503,126.776],["중앙역",37.316,126.8386],["한대앞역",37.3097,126.8536],["정왕역",37.3517,126.7428],["오산역",37.1454,127.0668],["병점역",37.207,127.0329],["동탄역",37.2003,127.0956],["평택역",36.9907,127.0852],["평택지제역",37.0188,127.0704],["안성시",37.008,127.2797],["정발산역",37.6595,126.7734],["마두역",37.6521,126.7777],["백석역",37.6431,126.7879],["화정역",37.6346,126.8326],["대화역",37.6761,126.7474],["삼송역",37.6531,126.8955],["야당역",37.7128,126.7615],["운정역",37.7255,126.767],["금촌역",37.7663,126.7745],["김포시",37.6153,126.7156],["의정부역",37.7384,127.0459],["회룡역",37.7242,127.0471],["양주역",37.7742,127.0447],["동두천중앙역",37.9017,127.0566],["포천시",37.8949,127.2003],["연천역",38.1019,127.0745],["구리역",37.6034,127.1437],["다산역",37.6243,127.1503],["별내역",37.6422,127.1273],["평내호평역",37.6532,127.2445],["하남시청역",37.5418,127.2067],["미사역",37.5631,127.1928],["경기광주역",37.3992,127.2529],["이천역",37.2654,127.4424],["여주역",37.2826,127.6286],["양평역",37.4928,127.4919],["가평역",37.8145,127.5107],["인천역",37.4764,126.6169],["동인천역",37.4752,126.6325],["부평역",37.4895,126.7245],["주안역",37.465,126.6797],["구월동",37.448,126.705],["송도 센트럴파크역",37.3931,126.6348],["계산역",37.5432,126.7283],["검암역",37.5693,126.6734],["홍대",37.5572,126.9245,37.5553,126.9237,1]],me=document.currentScript,g=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}};
